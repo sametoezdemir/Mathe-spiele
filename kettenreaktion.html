@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kettenreaktion · Physik 9F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blau:#164A9C;--dblau:#0E2F66;--hblau:#EAF0FA;--rot:#E2231A;--gelb:#E0A800;--hgelb:#FFF8DC;--gruen:#2E7D5B;--violett:#7A4FD0;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lexend,sans-serif;background:#f4f6fb;color:#1d2433;min-height:100vh}
+header{background:var(--dblau);color:#fff;padding:12px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-family:Fredoka;font-weight:600;font-size:24px}
+header .sub{font-size:13px;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 22px;background:#fff;border-bottom:3px solid var(--blau);position:sticky;top:0;z-index:5}
+nav button{font-family:Lexend;font-size:14px;font-weight:600;border:2px solid #b9c6dc;background:#fff;color:var(--dblau);border-radius:10px;padding:7px 12px;cursor:pointer}
+nav button b{font-family:Fredoka;margin-right:4px}
+nav button.on{background:var(--dblau);color:#fff;border-color:var(--dblau)}
+main{max-width:1100px;margin:0 auto;padding:18px 18px 40px}
+section{display:none}section.on{display:block}
+h2{font-family:Fredoka;font-weight:600;color:var(--blau);font-size:28px;margin-bottom:6px}
+.lead{font-size:17px;line-height:1.55;margin-bottom:12px}
+.box{border:3px solid var(--gelb);background:var(--hgelb);border-radius:16px;padding:12px 16px;margin:12px 0;font-size:16px;line-height:1.5}
+.box.blau{border-color:var(--blau);background:#fff}
+.box.lila{border-color:var(--violett);background:#F1ECFB}
+.box .et{display:inline-block;font-weight:700;font-size:13px;color:#fff;background:#B8860B;border-radius:8px;padding:2px 10px;margin-bottom:6px}
+.box.blau .et{background:var(--blau)}.box.lila .et{background:var(--violett)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.btn{font-family:Lexend;font-weight:700;font-size:15px;border:none;border-radius:12px;padding:10px 16px;cursor:pointer;background:var(--blau);color:#fff}
+.btn.rot{background:var(--rot)}.btn.grau{background:#6b7280}.btn.gruen{background:var(--gruen)}
+.btn:disabled{opacity:.4;cursor:default}
+canvas{width:100%;background:#fff;border:3px solid #c9d4e8;border-radius:16px;display:block}
+.seg button{font-family:Lexend;font-weight:600;border:2px solid var(--blau);background:#fff;color:var(--blau);padding:7px 14px;cursor:pointer}
+.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+.seg button.on{background:var(--blau);color:#fff}
+.zahl{font-family:Fredoka;font-weight:600;font-size:30px;color:var(--dblau)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.stat{background:#fff;border:2px solid #c9d4e8;border-radius:12px;padding:8px 12px}
+.stat small{display:block;font-size:12px;color:#5b6478}
+.status{font-weight:700;font-size:17px;padding:8px 14px;border-radius:12px;display:inline-block}
+.tl{position:relative;margin:16px 0 0 18px;border-left:4px solid var(--blau);padding-left:22px}
+.ev{position:relative;background:#fff;border:2px solid #c9d4e8;border-radius:14px;padding:10px 14px;margin-bottom:12px;cursor:pointer}
+.ev:before{content:"";position:absolute;left:-34px;top:14px;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--blau)}
+.ev .j{font-family:Fredoka;font-weight:600;color:var(--rot);font-size:20px}
+.ev .t{font-weight:700;color:var(--dblau)}
+.ev .m{display:none;margin-top:6px;line-height:1.5}
+.ev.auf .m{display:block}.ev.auf{border-color:var(--blau)}
+.kette{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0}
+.k{flex:1;min-width:140px;background:#fff;border:3px solid var(--blau);border-radius:14px;padding:10px;text-align:center;opacity:.25;transition:opacity .4s}
+.k.on{opacity:1}
+.k .i{font-size:34px}.k b{display:block;color:var(--dblau);margin:4px 0}
+.pf{align-self:center;font-size:26px;color:var(--blau);font-weight:700}
+.q{background:#fff;border:2px solid #c9d4e8;border-radius:14px;padding:12px 16px;margin:10px 0}
+.q p{font-weight:600;margin-bottom:8px}
+.q button{display:block;width:100%;text-align:left;font-family:Lexend;font-size:15px;border:2px solid #c9d4e8;background:#fff;border-radius:10px;padding:8px 12px;margin:5px 0;cursor:pointer}
+.q button.r{border-color:var(--gruen);background:#e8f5ee}.q button.f{border-color:var(--rot);background:#fdecec}
+.q .fb{margin-top:6px;font-weight:600}
+input[type=range]{width:220px;accent-color:var(--blau)}
+.qr{display:flex;align-items:center;gap:8px;font-size:13px;color:#5b6478}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}h2{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div><h1>⚛ Die Kettenreaktion</h1><div class="sub">Physik 9F · Herr Özdemir · Radioaktivität</div></div></header>
+<nav id="nav">
+<button data-s="1" class="on"><b>1</b>Was ist eine Kettenreaktion?</button>
+<button data-s="2"><b>2</b>Die Entdeckung</button>
+<button data-s="3"><b>3</b>Was passiert im Atom?</button>
+<button data-s="4"><b>4</b>Simulation</button>
+<button data-s="5"><b>5</b>Energie gewinnen</button>
+<button data-s="6"><b>✓</b>Check</button>
+</nav>
+<main>
+
+<!-- 1 -->
+<section id="s1" class="on">
+<h2>1 · Was ist eine Kettenreaktion?</h2>
+<p class="lead">Bei einer <b>Kettenreaktion</b> löst ein Ereignis das nächste aus, und das wieder das nächste – ganz von allein. Du kennst das aus dem Alltag: Ein Gerücht wird weitererzählt, ein Dominostein stößt den nächsten an.</p>
+<div class="box blau"><span class="et">Ausprobieren</span><br>Ein Gerücht: Jede Person erzählt es weiter an …
+<div class="ctrl"><div class="seg" id="weiter"><button data-n="1">1 Person</button><button data-n="2">2 Personen</button><button data-n="3" class="on">3 Personen</button></div>
+<button class="btn" id="g_next">Nächste Runde ▶</button><button class="btn grau" id="g_reset">Von vorn</button>
+<span>Runde <b id="g_r">1</b> · neu erfahren: <span class="zahl" id="g_n">1</span></span></div>
+<canvas id="cg" width="1000" height="330"></canvas></div>
+<div class="box"><span class="et">Merke</span><br>
+Erzählt jeder es nur <b>einer</b> Person weiter, bleibt es <b>gleichmäßig</b>.<br>
+Erzählt jeder es <b>mehreren</b> Personen weiter, wird es <b>lawinenartig</b> immer mehr: 1 → 3 → 9 → 27 → 81 …<br>
+Genau so kann es auch im <b>Atomkern</b> passieren – nur dass statt Gerüchten <b>Neutronen</b> weitergegeben werden.</div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+<h2>2 · Wie wurde sie entdeckt?</h2>
+<p class="lead">Die Kettenreaktion wurde nicht an einem Tag erfunden. Viele Forscherinnen und Forscher haben Stück für Stück daran gearbeitet. <b>Tippe auf ein Jahr</b>, um mehr zu erfahren.</p>
+<div class="tl" id="tl"></div>
+<div class="box"><span class="et">Merke</span><br>1938 entdeckten <b>Otto Hahn</b> und <b>Fritz Straßmann</b> die Kernspaltung, <b>Lise Meitner</b> erklärte sie. Weil bei jeder Spaltung neue Neutronen frei werden, ist eine Kettenreaktion möglich. <b>Enrico Fermi</b> gelang am <b>2. Dezember 1942</b> die erste kontrollierte Kettenreaktion.</div>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+<h2>3 · Was passiert im Atom?</h2>
+<p class="lead">Schau dir die Kernspaltung Schritt für Schritt an.</p>
+<canvas id="ca" width="1000" height="400"></canvas>
+<div class="ctrl"><button class="btn grau" id="a_back">◀ Zurück</button><button class="btn" id="a_next">Weiter ▶</button><span>Schritt <b id="a_s">1</b> von 6</span></div>
+<div class="box blau" id="a_txt"></div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+<h2>4 · Simulation: Die Kettenreaktion steuern</h2>
+<p class="lead">Die <span style="color:#164A9C;font-weight:700">blauen Kreise</span> sind Uran-235-Kerne. Schieße Neutronen hinein und beobachte, was passiert. Die grauen Balken sind <b>Steuerstäbe</b>: Sie fangen Neutronen ein.</p>
+<div class="ctrl">
+<button class="btn rot" id="sim_shoot">💥 Neutronen abschießen</button>
+<button class="btn grau" id="sim_pause">⏸ Pause</button>
+<button class="btn grau" id="sim_reset">↺ Neu starten</button>
+<label>Steuerstäbe: <input type="range" id="rods" min="0" max="6" value="0"> <b id="rodsv">0</b></label>
+<label><input type="checkbox" id="slow"> Zeitlupe</label>
+</div>
+<canvas id="cs" width="1000" height="470"></canvas>
+<div class="stats">
+<div class="stat"><small>Spaltungen insgesamt</small><span class="zahl" id="st_sp">0</span></div>
+<div class="stat"><small>Neutronen unterwegs</small><span class="zahl" id="st_n">0</span></div>
+<div class="stat"><small>eingefangen (Steuerstäbe)</small><span class="zahl" id="st_c">0</span></div>
+<div class="stat"><small>Zustand</small><span class="status" id="st_z" style="background:#eee">bereit</span></div>
+</div>
+<canvas id="cc" width="1000" height="140"></canvas>
+<div class="box lila"><span class="et">Deine Aufträge</span>
+<ol style="margin-left:22px;line-height:1.7">
+<li>Starte <b>ohne</b> Steuerstäbe und schieße Neutronen ab. Was passiert mit der Zahl der Neutronen?</li>
+<li>Starte neu und stelle <b>6 Steuerstäbe</b> ein. Was passiert jetzt?</li>
+<li>Finde die Einstellung, bei der die Kettenreaktion <b>gleichmäßig weiterläuft</b> – so wie im Kernkraftwerk.</li>
+<li>Erkläre: Wozu braucht ein Kernkraftwerk Steuerstäbe?</li>
+</ol></div>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+<h2>5 · Wie gewinnt man daraus Energie?</h2>
+<p class="lead">Bei jeder Spaltung fliegen die Bruchstücke mit riesiger Geschwindigkeit auseinander. Sie stoßen gegen andere Teilchen und machen alles <b>heiß</b>. Diese Wärme nutzt man – genau wie in einem Kohlekraftwerk.</p>
+<div class="ctrl"><button class="btn" id="e_next">Nächster Schritt ▶</button><button class="btn grau" id="e_reset">Von vorn</button></div>
+<div class="kette" id="kette"></div>
+<div class="box blau"><span class="et">Wie kamen die Menschen darauf?</span><br>
+<b>1939</b> rechneten Lise Meitner und Otto Frisch aus, wie viel Energie bei einer Spaltung frei wird – viel mehr als bei jeder chemischen Reaktion.<br>
+<b>1942</b> zeigte Enrico Fermi, dass man die Kettenreaktion mit Steuerstäben <b>kontrollieren</b> kann.<br>
+Zuerst wurde die Kernspaltung im Zweiten Weltkrieg für <b>Atombomben</b> genutzt (1945). Danach wollte man sie <b>friedlich</b> nutzen: für Strom.<br>
+<b>1961</b> lieferte das Kernkraftwerk <b>Kahl</b> in Bayern den ersten Atomstrom in Deutschland. Am <b>15. April 2023</b> wurden die letzten drei deutschen Kernkraftwerke abgeschaltet.</div>
+<div class="box"><span class="et">Zum Staunen</span><br>Eine Uran-Brennstofftablette ist so groß wie ein Fingerhut. Sie liefert ungefähr so viel Energie wie <b>eine Tonne Steinkohle</b>.</div>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+<h2>✓ Check: Hast du es verstanden?</h2>
+<div id="quiz"></div>
+<div class="box" id="qend" style="display:none"></div>
+</section>
+</main>
+
+<script>
+// ---------- Navigation ----------
+const navB=[...document.querySelectorAll('#nav button')];
+navB.forEach(b=>b.onclick=()=>{navB.forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s'+b.dataset.s));
+ if(b.dataset.s==='3')drawA(); if(b.dataset.s==='1')drawG();});
+const C=c=>c.getContext('2d');
+function circ(ctx,x,y,r,f,s,lw){ctx.beginPath();ctx.arc(x,y,r,0,7);if(f){ctx.fillStyle=f;ctx.fill()}if(s){ctx.strokeStyle=s;ctx.lineWidth=lw||2;ctx.stroke()}}
+function txt(ctx,t,x,y,sz,col,al,w){ctx.font=(w||600)+' '+sz+'px Lexend';ctx.fillStyle=col||'#1d2433';ctx.textAlign=al||'center';ctx.fillText(t,x,y)}
+
+// ---------- 1 Gerücht ----------
+let gK=3,gR=1;const cg=document.getElementById('cg');
+document.querySelectorAll('#weiter button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#weiter button').forEach(x=>x.classList.toggle('on',x===b));gK=+b.dataset.n;gR=1;drawG()});
+document.getElementById('g_next').onclick=()=>{if(gR<6){gR++;drawG()}};
+document.getElementById('g_reset').onclick=()=>{gR=1;drawG()};
+function drawG(){const ctx=C(cg);ctx.clearRect(0,0,1000,330);
+ const counts=[];for(let r=0;r<gR;r++)counts.push(Math.pow(gK,r));
+ document.getElementById('g_r').textContent=gR;document.getElementById('g_n').textContent=counts[gR-1];
+ const cols=6, colW=1000/cols;let prev=[];
+ for(let r=0;r<gR;r++){const n=counts[r],x=colW*r+colW/2;const shown=Math.min(n,27),cur=[];
+  for(let i=0;i<shown;i++){const y=shown===1?165:20+i*(290/(shown-1||1));cur.push([x,y]);}
+  if(r>0)cur.forEach((p,i)=>{const par=prev[Math.min(prev.length-1,Math.floor(i/gK))];ctx.strokeStyle='#9fb3d6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(par[0]+10,par[1]);ctx.lineTo(p[0]-10,p[1]);ctx.stroke();});
+  cur.forEach(p=>{circ(ctx,p[0],p[1],shown>12?6:11,r===gR-1?'#E2231A':'#164A9C')});
+  txt(ctx,'Runde '+(r+1),x,326,14,'#0E2F66');
+  if(n>shown)txt(ctx,'… '+n,x+40,170,15,'#E2231A','left',700);
+  prev=cur;}
+}
+drawG();
+
+// ---------- 2 Zeitleiste ----------
+const EV=[
+['1932','James Chadwick entdeckt das Neutron','Ein Neutron hat keine elektrische Ladung. Deshalb wird es vom positiv geladenen Atomkern nicht abgestoßen – es ist das perfekte „Geschoss“, um Kerne zu treffen.'],
+['1933','Leo Szilárd hat eine Idee','Der Physiker Leo Szilárd stellt sich vor: Wenn ein Neutron einen Kern spaltet und dabei <b>zwei</b> neue Neutronen frei werden, könnten diese wieder Kerne spalten – eine Kettenreaktion! Damals weiß noch niemand, ob das möglich ist.'],
+['1938','Otto Hahn und Fritz Straßmann','In Berlin beschießen die Chemiker Uran mit Neutronen. Danach finden sie zu ihrer Überraschung <b>Barium</b> – ein viel leichteres Element. Sie können sich das zuerst nicht erklären.'],
+['1939','Lise Meitner erklärt die Kernspaltung','Lise Meitner und ihr Neffe Otto Frisch erkennen: Der Urankern ist in <b>zwei Teile zerplatzt</b>. Sie nennen das „Kernspaltung“ und berechnen, dass dabei sehr viel Energie frei wird.'],
+['1939','Neue Neutronen werden gemessen','Forscher messen: Bei jeder Spaltung werden <b>2 bis 3 neue Neutronen</b> frei. Damit ist klar: Eine Kettenreaktion ist möglich – Szilárds Idee kann funktionieren.'],
+['1942','Enrico Fermi: erste kontrollierte Kettenreaktion','Am <b>2. Dezember 1942</b> baut Enrico Fermi in Chicago unter einer Sporttribüne einen Stapel aus Uran und Graphit, den „Chicago Pile 1“. Er zieht langsam Steuerstäbe aus Cadmium heraus – und die erste <b>kontrollierte</b> Kettenreaktion läuft.'],
+['1945','Atombomben','Im Zweiten Weltkrieg wird die <b>unkontrollierte</b> Kettenreaktion für Atombomben genutzt. Sie zerstören die japanischen Städte Hiroshima und Nagasaki.'],
+['1961','Erster Atomstrom in Deutschland','Das Kernkraftwerk <b>Kahl</b> in Bayern speist zum ersten Mal Strom aus Kernenergie in das deutsche Netz ein.'],
+['2023','Ende der Kernkraft in Deutschland','Am <b>15. April 2023</b> werden die letzten drei Kernkraftwerke in Deutschland abgeschaltet.']];
+const tl=document.getElementById('tl');
+EV.forEach(e=>{const d=document.createElement('div');d.className='ev';d.innerHTML=`<span class="j">${e[0]}</span> · <span class="t">${e[1]}</span><div class="m">${e[2]}</div>`;d.onclick=()=>d.classList.toggle('auf');tl.appendChild(d)});
+
+// ---------- 3 Atom-Animation ----------
+const ca=document.getElementById('ca');let aS=1,aT=0,aRAF=null;
+const ATXT=[
+'<b>1. Ein langsames Neutron fliegt auf einen Uran-235-Kern zu.</b> Der Kern hat 92 Protonen (rot) und 143 Neutronen (grau). Das Neutron ist ungeladen und wird nicht abgestoßen.',
+'<b>2. Der Kern schluckt das Neutron.</b> Jetzt ist es Uran-236. Dieser Kern ist instabil – er beginnt zu schwingen wie ein Wassertropfen.',
+'<b>3. Der Kern verformt sich.</b> Er wird länger und bekommt eine „Taille“ wie eine Erdnuss. Die positiven Protonen stoßen sich ab.',
+'<b>4. Der Kern zerplatzt in zwei Teile:</b> einen Barium-Kern und einen Krypton-Kern. Dabei werden <b>2–3 neue Neutronen</b> frei.',
+'<b>5. Die Bruchstücke fliegen mit riesiger Geschwindigkeit auseinander.</b> Diese Bewegungsenergie wird zu <b>Wärme</b>. Daher kommt die Energie!',
+'<b>6. Die neuen Neutronen treffen weitere Urankerne</b> – die spalten sich auch und setzen wieder Neutronen frei: Das ist die <b>Kettenreaktion</b>.'];
+document.getElementById('a_next').onclick=()=>{if(aS<6){aS++;aT=0;runA()}};
+document.getElementById('a_back').onclick=()=>{if(aS>1){aS--;aT=0;runA()}};
+function kern(ctx,x,y,r,np,sx,sy,seed){ // Kern aus Kugeln
+ let s=seed||1;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
+ const n=Math.round(r*r/18);for(let i=0;i<n;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*r*0.85;
+  circ(ctx,x+Math.cos(a)*d*(sx||1),y+Math.sin(a)*d*(sy||1),5.2,rnd()<np?'#E2231A':'#9aa3b2','#fff',1)}}
+function neutron(ctx,x,y){circ(ctx,x,y,8,'#9aa3b2','#333',2);txt(ctx,'n',x,y+4,10,'#fff')}
+function runA(){cancelAnimationFrame(aRAF);const f=()=>{aT=Math.min(1,aT+0.012);drawA();if(aT<1)aRAF=requestAnimationFrame(f)};f()}
+function drawA(){const ctx=C(ca);ctx.clearRect(0,0,1000,400);document.getElementById('a_s').textContent=aS;document.getElementById('a_txt').innerHTML=ATXT[aS-1];
+ const t=aT,cx=500,cy=200;
+ if(aS===1){neutron(ctx,80+t*330,cy);kern(ctx,cx,cy,70,.39,1,1,3);txt(ctx,'Uran-235',cx,cy+105,18,'#0E2F66');txt(ctx,'Neutron',80+t*330,cy-22,15,'#333')}
+ if(aS===2){const w=Math.sin(t*40)*0.06;kern(ctx,cx,cy,72,.39,1+w,1-w,3);txt(ctx,'Uran-236 (instabil)',cx,cy+108,18,'#E2231A')}
+ if(aS===3){const sx=1+t*0.5,sy=1-t*0.25;kern(ctx,cx-t*25,cy,60,.39,sx,sy,3);kern(ctx,cx+t*25,cy,60,.39,sx,sy,4);txt(ctx,'Der Kern wird länger …',cx,cy+108,18,'#0E2F66')}
+ if(aS>=4){const d=aS===4?t*120:120+(aS===5?t*200:200);
+  kern(ctx,cx-d,cy-d*0.2,48,.4,1,1,5);kern(ctx,cx+d,cy+d*0.2,40,.4,1,1,6);
+  txt(ctx,'Barium-141',cx-d,cy-d*0.2+70,16,'#0E2F66');txt(ctx,'Krypton-92',cx+d,cy+d*0.2+62,16,'#0E2F66');
+  const nd=aS===4?t*90:90+(aS>=5?t*150:0);[[0,-1],[0.8,0.7],[-0.7,0.8]].forEach(v=>neutron(ctx,cx+v[0]*nd,cy+v[1]*nd));
+  if(aS>=5){for(let i=0;i<10;i++){const a=i*0.628;ctx.strokeStyle='rgba(226,35,26,'+(0.6*(1-t*0.5))+')';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*30,cy+Math.sin(a)*30);ctx.lineTo(cx+Math.cos(a)*(50+t*40),cy+Math.sin(a)*(50+t*40));ctx.stroke()}
+   txt(ctx,'Energie (Wärme)',cx,40,20,'#E2231A',null,700)}
+  if(aS===6){[[150,60],[870,320],[230,360]].forEach((p,i)=>{kern(ctx,p[0],p[1],34,.39,1,1,7+i)});txt(ctx,'neue Urankerne werden getroffen …',cx,385,17,'#0E2F66')}
+ }
+}
+
+// ---------- 4 Simulation ----------
+const cs=document.getElementById('cs'),cc=document.getElementById('cc');const W=1000,H=470;
+let RODP=0.45;let nuc=[],neu=[],frag=[],hist=[],paused=false,splits=0,caught=0,rodN=0,tick=0;
+const rodsI=document.getElementById('rods');rodsI.oninput=()=>{rodN=+rodsI.value;document.getElementById('rodsv').textContent=rodN};
+function rods(){const r=[];for(let i=0;i<rodN;i++){r.push(W*(i+1)/(rodN+1))}return r}
+function initSim(){nuc=[];neu=[];frag=[];hist=[];flash=[];rate=[];win=0;boom=false;splits=0;caught=0;tick=0;
+ for(let gx=0;gx<14;gx++)for(let gy=0;gy<7;gy++){nuc.push({x:50+gx*65+(Math.random()-.5)*24,y:45+gy*62+(Math.random()-.5)*20,alive:true,back:0})}}
+function absorb(){return Math.min(0.95,0.15*rodN)}
+function nearestRod(x){let best=null;rods().forEach(rx=>{if(best===null||Math.abs(rx-x)<Math.abs(best-x))best=rx});return best}
+function launch(x,y,first){let fate='leak',tx,ty,tn=null;const r=Math.random();
+ if(!first&&r<absorb()){fate='rod';tx=nearestRod(x);ty=y+(Math.random()-.5)*80}
+ else if(first||Math.random()<0.85){const c=nuc.filter(n=>n.alive&&!n.tg&&(n.x-x)**2+(n.y-y)**2<(first?1e7:170*170)&&(n.x-x)**2+(n.y-y)**2>4);
+  if(c.length){c.sort((p,q)=>((p.x-x)**2+(p.y-y)**2)-((q.x-x)**2+(q.y-y)**2));tn=first?c[0]:c[Math.floor(Math.random()*Math.min(4,c.length))];tn.tg=1;fate='hit';tx=tn.x;ty=tn.y}}
+ if(fate==='leak'){const an=Math.random()*6.283;tx=x+Math.cos(an)*2000;ty=y+Math.sin(an)*2000}
+ const d=Math.hypot(tx-x,ty-y)||1,v=2.6;neu.push({x,y,vx:(tx-x)/d*v,vy:(ty-y)/d*v,fate,tn,tx,ty})}
+function shoot(){[-60,0,60].forEach(d=>launch(5,H/2+d,true))}
+function split(n){n.alive=false;n.tg=0;n.back=160+Math.random()*120;splits++;win++;
+ const k=Math.random()<0.5?2:3;for(let i=0;i<k;i++)launch(n.x,n.y,false);
+ for(let i=0;i<2;i++){const a=Math.random()*6.283;frag.push({x:n.x,y:n.y,vx:Math.cos(a)*1.4,vy:Math.sin(a)*1.4,t:40})}}
+let win=0,rate=[],boom=false;
+function step(){tick++;
+ for(const n of nuc){if(!n.alive){n.back--;if(n.back<=0)n.alive=true}}
+ for(const p of neu){p.x+=p.vx;p.y+=p.vy;
+  if(p.fate==='hit'&&(p.x-p.tx)**2+(p.y-p.ty)**2<9){p.dead=true;if(p.tn.alive)split(p.tn);else p.tn.tg=0}
+  else if(p.fate==='rod'&&Math.abs(p.x-p.tx)<3){p.dead=true;caught++;flash.push({x:p.x,y:p.y,t:20})}
+  else if(p.x<-10||p.x>W+10||p.y<-10||p.y>H+10)p.dead=true}
+ neu=neu.filter(p=>!p.dead);if(neu.length>=70)boom=true;
+ frag.forEach(f=>{f.x+=f.vx;f.y+=f.vy;f.t--});frag=frag.filter(f=>f.t>0);flash.forEach(f=>f.t--);flash=flash.filter(f=>f.t>0);
+ if(tick%6===0){hist.push(neu.length);if(hist.length>200)hist.shift()}
+ if(tick%60===0){rate.push(win);win=0;if(rate.length>10)rate.shift()}}
+let flash=[];
+function drawS(){const ctx=C(cs);ctx.clearRect(0,0,W,H);
+ rods().forEach(x=>{ctx.fillStyle='#6b7280';ctx.fillRect(x-7,0,14,H);});
+ nuc.forEach(n=>{if(n.alive)circ(ctx,n.x,n.y,13,'#164A9C','#0E2F66',2);else circ(ctx,n.x,n.y,13,null,'#d5deec',1.5)});
+ flash.forEach(f=>circ(ctx,f.x,f.y,9,'rgba(60,60,60,'+(f.t/20)+')'));
+ frag.forEach(f=>circ(ctx,f.x,f.y,7,'rgba(226,35,26,'+(f.t/40)+')'));
+ neu.forEach(p=>circ(ctx,p.x,p.y,4,'#E8833A','#333',1));
+ document.getElementById('st_sp').textContent=splits;document.getElementById('st_n').textContent=neu.length;document.getElementById('st_c').textContent=caught;
+ const z=document.getElementById('st_z'); if(!splits&&!neu.length){z.textContent='bereit';z.style.background='#eee';z.style.color='#333'}
+ else if(!neu.length&&boom){z.textContent='Lawine – Uran verbraucht';z.style.background='#E2231A';z.style.color='#fff'}
+ else if(!neu.length){z.textContent='gestoppt – erloschen';z.style.background='#e5e7eb';z.style.color='#333'}
+ else if(boom){z.textContent='außer Kontrolle!';z.style.background='#E2231A';z.style.color='#fff'}
+ else if(rate.length>=4){const a=rate[rate.length-4]+rate[rate.length-3],b=rate[rate.length-2]+rate[rate.length-1];
+  if(b>a*1.3&&b>6){z.textContent='wächst – Lawine!';z.style.background='#E2231A';z.style.color='#fff'}
+  else if(b<a*0.7){z.textContent='nimmt ab';z.style.background='#E0A800';z.style.color='#222'}
+  else{z.textContent='gleichmäßig';z.style.background='#2E7D5B';z.style.color='#fff'}}
+ else{z.textContent='läuft …';z.style.background='#dbe4f3';z.style.color='#0E2F66'}
+ const c2=C(cc);c2.clearRect(0,0,1000,140);c2.strokeStyle='#666';c2.lineWidth=1.5;c2.beginPath();c2.moveTo(40,10);c2.lineTo(40,125);c2.lineTo(990,125);c2.stroke();
+ txt(c2,'Neutronen',8,15,12,'#0E2F66','left');const mx=Math.max(20,...hist);
+ c2.strokeStyle='#E8833A';c2.lineWidth=3;c2.beginPath();hist.forEach((v,i)=>{const x=40+i*4.75,y=125-v/mx*110;i?c2.lineTo(x,y):c2.moveTo(x,y)});c2.stroke();}
+function loop(){if(!paused){const k=document.getElementById('slow').checked?1:2;for(let i=0;i<k;i++)step()}drawS();requestAnimationFrame(loop)}
+document.getElementById('sim_shoot').onclick=shoot;
+document.getElementById('sim_reset').onclick=initSim;
+document.getElementById('sim_pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ Weiter':'⏸ Pause'};
+initSim();loop();
+
+// ---------- 5 Energiekette ----------
+const KE=[['⚛','Kernspaltung','Urankerne werden in einer kontrollierten Kettenreaktion gespalten.'],['🔥','Wärme','Die schnellen Bruchstücke machen den Brennstoff sehr heiß.'],['💧','Dampf','Das heiße Wasser verdampft. Der Dampf steht unter hohem Druck.'],['🌀','Turbine','Der Dampf strömt gegen die Schaufeln und dreht die Turbine.'],['⚡','Generator','Der Generator wandelt die Drehung in elektrische Energie um.'],['🏠','Strom','Über Leitungen kommt der Strom zu uns nach Hause.']];
+let eS=0;const ke=document.getElementById('kette');
+KE.forEach((k,i)=>{if(i)ke.insertAdjacentHTML('beforeend','<div class="pf">➜</div>');ke.insertAdjacentHTML('beforeend',`<div class="k" id="k${i}"><div class="i">${k[0]}</div><b>${k[1]}</b><div style="font-size:13px">${k[2]}</div></div>`)});
+const showK=()=>KE.forEach((k,i)=>document.getElementById('k'+i).classList.toggle('on',i<=eS));showK();
+document.getElementById('e_next').onclick=()=>{if(eS<KE.length-1){eS++;showK()}};
+document.getElementById('e_reset').onclick=()=>{eS=0;showK()};
+
+// ---------- 6 Check ----------
+const Q=[
+['Was ist eine Kettenreaktion?',['Ein Vorgang, der sich selbst immer weiter auslöst.','Eine Reaktion, bei der eine Kette aus Metall entsteht.','Eine Strahlung, die nur einmal passiert.'],0,'Ein Ereignis löst das nächste aus – wie bei Dominosteinen.'],
+['Womit wird ein Urankern gespalten?',['Mit einem Proton','Mit einem Neutron','Mit einem Elektron'],1,'Das Neutron ist ungeladen und wird vom Kern nicht abgestoßen.'],
+['Wer erklärte 1939 die Kernspaltung?',['Enrico Fermi','Lise Meitner','Albert Einstein'],1,'Lise Meitner erklärte mit Otto Frisch, dass der Kern zerplatzt ist.'],
+['Warum ist überhaupt eine Kettenreaktion möglich?',['Weil bei jeder Spaltung 2–3 neue Neutronen frei werden.','Weil Uran sehr schwer ist.','Weil der Kern Licht aussendet.'],0,'Die neuen Neutronen können weitere Kerne spalten.'],
+['Was machen Steuerstäbe?',['Sie heizen das Wasser.','Sie fangen Neutronen ein.','Sie erzeugen neue Neutronen.'],1,'So bleibt die Kettenreaktion gleichmäßig und kontrolliert.'],
+['Wie wird im Kernkraftwerk aus der Spaltung Strom?',['Spaltung → Wärme → Dampf → Turbine → Generator','Spaltung → Licht → Solarzelle','Spaltung → Batterie'],0,'Wie im Kohlekraftwerk: Wärme macht Dampf, Dampf dreht die Turbine.'],
+['Wann gelang die erste kontrollierte Kettenreaktion?',['1932','1942','2023'],1,'Am 2. Dezember 1942 in Chicago (Enrico Fermi).']];
+let pts=0,done=0;const qz=document.getElementById('quiz');
+Q.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<p>${i+1}. ${q[0]}</p>`;
+ q[1].forEach((a,j)=>{const b=document.createElement('button');b.textContent=a;b.onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;done++;
+  if(j===q[2]){b.classList.add('r');pts++;d.insertAdjacentHTML('beforeend',`<div class="fb" style="color:#2E7D5B">✓ Richtig! ${q[3]}</div>`)}
+  else{b.classList.add('f');d.querySelectorAll('button')[q[2]].classList.add('r');d.insertAdjacentHTML('beforeend',`<div class="fb" style="color:#E2231A">✗ Nicht ganz. ${q[3]}</div>`)}
+  if(done===Q.length){const e=document.getElementById('qend');e.style.display='block';e.innerHTML=`<span class="et">Ergebnis</span><br><span class="zahl">${pts} / ${Q.length}</span> richtig. ${pts>=6?'Stark – du hast die Kettenreaktion verstanden!':'Schau dir die Kapitel 1–4 noch einmal an.'}`}};d.appendChild(b)});qz.appendChild(d)});
+</script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiefgang-Runde 6a</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lebhaft, klar, für den Beamer – Kinder lesen es aus 6 m Entfernung
+   IDEA: ein Spieltisch mit Fragekarte, Stoppuhr und Punktetafel
+   PICTURE: die große Fragekarte mit Kategorie-Etikett, daneben die rote Uhr
+   COLOUR and TYPE: Dunkelblau #0E2F66 Kopfband, Blau #164A9C, Rot #E2231A Uhr, Gelb als Akzent; Fredoka + Nunito
+   LAYOUT: Kopfband, Karte + Uhr, Teamtafel darunter; unter 760px gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#F3F6FC,#0A1630);--card:light-dark(#fff,#13234A);--ink:light-dark(#0E1B36,#EEF2FB);--mute:light-dark(#53607A,#A9B6D3);--navy:#0E2F66;--blue:#164A9C;--red:#E2231A;--yel:#FFC93C;--line:light-dark(#D7DEEC,#26396A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:600 17px Fredoka,system-ui,sans-serif;border:0;border-radius:12px;min-height:44px;padding:0 18px;cursor:pointer;color:#fff;background:var(--blue)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+header{background:var(--navy);color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+header h1{margin:0;font:700 clamp(24px,3vw,34px)/1.05 Fredoka,sans-serif}
+header p{margin:2px 0 0;opacity:.85;font-size:15px}
+.hbtn{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn button{background:rgba(255,255,255,.14)}
+main{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 40px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:stretch}
+.card{background:var(--card);border-radius:24px;padding:clamp(22px,3vw,40px);box-shadow:0 10px 0 var(--line),0 18px 40px rgba(14,47,102,.12);position:relative;display:flex;flex-direction:column;gap:16px;min-height:360px}
+.tag{align-self:flex-start;font:600 15px Fredoka,sans-serif;padding:6px 14px;border-radius:999px;color:#fff;background:var(--blue)}
+.q{font:700 clamp(28px,3.6vw,48px)/1.12 Fredoka,sans-serif;margin:0;text-wrap:balance}
+.how{margin:0;color:var(--mute);font-size:18px}
+.how b{color:var(--ink)}
+.x2{position:absolute;top:-14px;right:22px;background:var(--yel);color:#3a2a00;font:700 22px Fredoka,sans-serif;padding:6px 16px;border-radius:14px;transform:rotate(6deg);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.x2[hidden]{display:none}
+.empty .q{color:var(--mute)}
+.clock{background:var(--red);color:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.clock svg{width:180px;height:180px}
+.time{font:700 54px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.clock .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.clock button{background:#fff;color:var(--red)}
+.clock button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.clock.done{animation:pulse .6s 4}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 8px}
+.ctrl .big{font-size:20px;min-height:54px;padding:0 26px}
+.ctrl .chk{background:var(--yel);color:#3a2a00}
+.call{min-height:58px;margin:6px 0 18px;padding:14px 20px;border-radius:16px;border:3px dashed var(--line);font:600 22px Fredoka,sans-serif;display:flex;align-items:center}
+.call.on{border-style:solid}
+h2{font:600 22px Fredoka,sans-serif;margin:8px 0 12px}
+.teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.team{background:var(--card);border-radius:18px;padding:14px;border-top:10px solid var(--c);display:flex;flex-direction:column;gap:8px}
+.team.lead{box-shadow:0 0 0 3px var(--yel)}
+.team input{font:600 18px Fredoka,sans-serif;border:0;background:transparent;color:var(--ink);width:100%;padding:4px 0;border-bottom:2px solid var(--line)}
+.pts{font:700 54px/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums;color:var(--c)}
+.pb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pb button{padding:0;background:var(--c);font-size:16px}
+.pb button.m{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.judge{display:flex;flex-direction:column;gap:12px;width:100%}
+.judge .jq{font:600 24px/1.2 Fredoka,sans-serif}
+.judge .jb{display:flex;flex-wrap:wrap;gap:10px}
+.judge .jb button{font-size:22px;min-height:58px;min-width:120px}
+.judge .yes{background:#1E8A5A}.judge .no{background:#8A93A6}
+.judge .sum{font:700 clamp(30px,4vw,44px)/1.1 Fredoka,sans-serif}
+.judge .steps{color:var(--mute);font-size:15px}
+.team.pop,.card.pop{animation:pop .7s}@keyframes pop{40%{transform:scale(1.07)}}
+.pb.small{grid-template-columns:repeat(2,minmax(0,1fr))}.pb.small button{min-height:36px;font-size:14px}
+.corr{font-size:13px;color:var(--mute)}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0 0 18px}
+.pair{background:var(--card);border-radius:14px;padding:10px 14px;font:600 20px/1.25 Fredoka,sans-serif;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;border:2px solid var(--line)}
+.pair .amp{color:var(--mute);font-size:16px}
+.nm{display:inline-flex;align-items:center;gap:6px}.nm i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.pair.hot{border-color:var(--yel);box-shadow:0 0 0 3px var(--yel)}
+.members{font-size:14px;color:var(--mute);line-height:1.35}
+dialog textarea{width:100%;min-height:220px;font:16px/1.4 Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
+.att{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.att button{min-height:38px;font-size:15px;padding:0 12px;background:var(--blue)}
+.att button.off{background:transparent;color:var(--mute);border:2px dashed var(--line);text-decoration:line-through}
+.drow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:15px;margin-top:14px}
+dialog{border:0;border-radius:20px;max-width:720px;width:calc(100% - 32px);padding:28px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,15,40,.6)}
+dialog h3{font:700 28px Fredoka,sans-serif;margin:0 0 10px}
+dialog ol{padding-left:22px}dialog li{margin:6px 0}
+@media(max-width:860px){.stage{grid-template-columns:1fr}.clock{flex-direction:row;flex-wrap:wrap}.clock svg{width:120px;height:120px}.teams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.clock.done,.team.pop,.card.pop{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Tiefgang-Runde</h1><p>Klasse 6a · Frau Özdemir · Offenes Ankommen</p></div>
+  <div class="hbtn"><button id="classBtn">Klasse &amp; Teams</button><button id="rulesBtn">Regeln</button><button id="resetBtn">Neues Spiel</button></div>
+</header>
+<main>
+  <section class="stage">
+    <article class="card empty" id="card">
+      <span class="tag" id="tag">Bereit?</span>
+      <span class="x2" id="x2" hidden>Doppelte Punkte!</span>
+      <p class="q" id="q">Ihr kennt euch seit einem Jahr – aber wie gut wirklich?</p>
+      <p class="how" id="how">Drückt „Neue Karte“ (Taste N). Dann startet die Uhr (Leertaste).</p>
+    </article>
+    <aside class="clock" id="clock">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg>
+      <div><div class="time" id="time">2:00</div>
+      <div class="row" style="margin-top:12px"><button id="startBtn">Start</button><button class="ghost" id="plusBtn">+30 s</button></div></div>
+    </aside>
+  </section>
+
+  <div class="ctrl">
+    <button class="big" id="newBtn">Neue Karte</button>
+    <button class="big ghost" id="swapBtn">Frage tauschen (Uhr läuft weiter)</button>
+    <button class="big chk" id="checkBtn">Partner-Check: wer erzählt?</button>
+  </div>
+  <h2 id="pairsH" hidden>Paare dieser Runde</h2><section class="pairs" id="pairs"></section>
+  <div class="call" id="call">Nach der Runde: Ein Team wird ausgelost, eine Person erzählt – und das Spiel vergibt die Punkte.</div>
+
+  <p class="corr" id="hint">Tipp: Unter „Klasse &amp; Teams“ einmal die Namensliste einfügen – dann bildet das Spiel jede Runde neue Zufallspaare.</p>
+  <h2>Punktetafel</h2>
+  <section class="teams" id="teams"></section>
+  <div class="meta"><span id="round">Runde 0</span><span>Tasten: N = neue Karte · T = Frage tauschen · Leertaste = Uhr · C = Check</span></div>
+</main>
+
+<dialog id="classDlg">
+  <h3>Klasse &amp; Teams</h3>
+  <p>Ein Name pro Zeile (Vornamen reichen). Die Liste bleibt nur in diesem Browser gespeichert.</p>
+  <textarea id="namesTa" aria-label="Namensliste"></textarea>
+  <div class="drow"><button id="saveNames">Speichern &amp; Teams auslosen</button><button class="ghost" id="closeClass">Schließen</button></div>
+  <h3 style="font-size:22px;margin-top:20px">Heute da? <span style="font:400 15px Nunito">(antippen = fehlt)</span></h3>
+  <div class="att" id="att"></div>
+</dialog>
+<dialog id="rules">
+  <h3>So geht's</h3>
+  <ol>
+    <li>Die Klasse spielt in <b>4 Teams</b> (z. B. Tischgruppen).</li>
+    <li>Neue Karte: Der Zufallsgenerator bildet neue Paare – möglichst aus <b>verschiedenen Teams</b> und mit jemandem, mit dem man noch nicht gesprochen hat. Ungerade Zahl: eine Dreiergruppe.</li>
+    <li>Die Uhr läuft. Beide beantworten die Frage und stellen <b>mindestens eine Nachfrage</b> („Warum?“, „Wie war das genau?“).</li>
+    <li>Gong: Alle gehen zurück. Der Partner-Check lost eine Person aus. Sie erzählt, was ihr Partner geantwortet hat – die Punkte gehen an ihr Team.</li><li><b>Ihr vergebt die Punkte selbst:</b> Auf dem Bildschirm erscheinen Ja/Nein-Fragen. Der Partner und die Klasse stimmen per Daumen ab. Ein <b>Punkte-Chef</b> (jede Runde ein anderes Kind) tippt die Antwort an – das Spiel rechnet zusammen.</li>
+    <li><b>Punkte:</b> richtig erzählt +2 · Detail aus der Nachfrage +1 · Klasse ist überrascht +1. Bei Gemeinsamkeiten: +1 pro Gemeinsamkeit, die niemand erraten hätte.</li>
+    <li>Wer „Weiß ich nicht“ sagt oder nur „Ja/Nein“ fragt, bekommt keinen Punkt. Lachen ja – auslachen nie. Man darf eine Frage auch höflich ablehnen: Mit „Frage tauschen“ kommt eine neue Frage derselben Art – die Uhr läuft weiter.</li>
+  </ol>
+  <button id="closeRules">Los geht's</button>
+</dialog>
+
+<script>
+{
+const DECK = [
+ // Tiefgang
+ ...["Worauf bist du in deinem Leben bisher am meisten stolz – und hat das jemand mitbekommen?",
+ "Welcher Moment aus der 5. Klasse war für dich der schönste? Erzähl ihn wie einen Film.",
+ "Was kannst du richtig gut, das du in der Schule nie zeigen kannst?",
+ "Wovor hattest du als kleines Kind Angst – und wie bist du sie losgeworden?",
+ "Was war das Mutigste, das du je gemacht hast?",
+ "Was hast du dir selbst beigebracht, ganz ohne Lehrer oder Eltern?",
+ "Welche Person (nicht aus deiner Familie) beeindruckt dich – und warum?",
+ "Welcher Ratschlag hat dir schon einmal wirklich geholfen? Von wem kam er?",
+ "Was ist bei euch zu Hause eine Tradition, die es vielleicht nur bei euch gibt?",
+ "Welche Sprachen sprecht ihr zu Hause? Bring deinem Partner ein Lieblingswort bei.",
+ "Was ist dein Lieblingsessen zu Hause – wer kocht es und wann gibt es das?",
+ "Wo ist dein Lieblingsort in unserer Stadt? Beschreib ihn so, dass man ihn findet.",
+ "Was möchtest du unbedingt einmal im Leben machen – und was ist der erste Schritt dahin?",
+ "Welches Hobby würdest du gern ausprobieren, hast dich aber noch nicht getraut?",
+ "Welches Buch, welcher Film oder welches Spiel hat dich lange beschäftigt? Warum?",
+ "Worüber hast du zuletzt richtig lange nachgedacht?",
+ "Was macht für dich einen richtig guten Schultag aus – von morgens bis mittags?",
+ "Wenn du einen Tag lang Schulleiter:in wärst: Was würdest du sofort ändern?",
+ "Welchen Beruf findest du spannend – und was müsste man dafür können?",
+ "Was ist deine früheste Erinnerung? Wie alt warst du ungefähr?",
+ "Wofür bist du gerade dankbar? Nenne etwas Kleines und etwas Großes.",
+ "Was möchtest du in diesem Schuljahr noch schaffen – nur für dich, nicht für Noten?",
+ "Was bringt dich zuverlässig zum Lachen? Mach's vor, wenn du kannst.",
+ "Welche Eigenschaft schätzt du an deinen Freunden am meisten?",
+ "Was hast du in den letzten Ferien zum ersten Mal erlebt?",
+ "Wann hast du dich zuletzt so richtig über dich selbst gewundert?",
+ "Wenn du in ein anderes Land ziehen müsstest: welches, und was würdest du am meisten vermissen?",
+ "Was ist etwas, bei dem du anderer Meinung bist als die meisten in deinem Alter?",
+ "Hast du ein Ritual, bevor du schläfst oder vor einer Klassenarbeit?",
+ "Wenn du eine Sache erfinden könntest, die vielen Menschen hilft – was wäre es?",
+ "Was war ein Fehler, aus dem du richtig viel gelernt hast?",
+ "Wer in deiner Familie ist dir am ähnlichsten – und worin?"
+ ].map(q=>({t:"Tiefgang",c:"#164A9C",q,s:120,h:"Partner aus einem <b>anderen Team</b>. Beide antworten – und jeder stellt <b>mindestens eine Nachfrage</b>."})),
+ // Gemeinsamkeiten
+ ...["Findet 3 Gemeinsamkeiten, die niemand in der Klasse von euch erwarten würde.",
+ "Findet 3 Dinge, die ihr beide schon einmal gemacht habt – aber nicht in der Schule.",
+ "Findet etwas, das ihr beide nicht mögt, obwohl fast alle es mögen.",
+ "Findet 2 Gemeinsamkeiten bei euren Familien (Geschwister, Herkunft, Haustiere, Rituale …)."
+ ].map(q=>({t:"Gemeinsamkeiten-Jagd",c:"#1E8A5A",q,s:90,h:"Zu zweit, Partner aus einem <b>anderen Team</b>. Langweilig zählt nicht: „Wir gehen beide in die 6a“ gibt 0 Punkte. +1 pro guter Gemeinsamkeit."})),
+ // Überrasch mich
+ ...["Erzähl etwas über dich, das in der Klasse fast niemand weiß (und das alle wissen dürfen).",
+ "Erzähl von einem Talent oder einer Sammlung, von der hier noch keiner weiß.",
+ "Erzähl von einem Ort, an dem du warst und den vermutlich niemand hier kennt."
+ ].map(q=>({t:"Überrasch mich!",c:"#E2231A",q,s:120,h:"Beim Check erzählt der Partner das Geheimnis – <b>ohne Namen</b>. Die Klasse hat 3 Versuche zu raten, wer es ist. Nicht erraten? +2 für das Team des Erzählers."}))
+];
+const TEAMS0=[{n:"Team Rot",c:"#E2231A"},{n:"Team Blau",c:"#164A9C"},{n:"Team Grün",c:"#1E8A5A"},{n:"Team Gelb",c:"#D99A00"}];
+const $=id=>document.getElementById(id);
+let st={names:TEAMS0.map(t=>t.n),pts:[0,0,0,0],round:0,used:[],kids:[],teamOf:{},absent:[],hist:{}};
+try{const s=JSON.parse(localStorage.getItem("tiefgang6a")||"null");if(s&&s.pts)st=Object.assign(st,s)}catch(e){}
+let pairs=[],checkedP=[];
+const save=()=>{try{localStorage.setItem("tiefgang6a",JSON.stringify(st))}catch(e){}};
+let mult=1,total=120,left=120,timer=null,ac=null,cur=null,checked=[],J=null;
+const FLOWS={
+ "Tiefgang":[{q:"Partner: Stimmt das, was erzählt wurde? (Daumen hoch oder runter)",yes:2,no:0,stop:true},{q:"Kam ein Detail aus einer Nachfrage vor? („Warum …?“, „Wie war das …?“)",yes:1,no:0},{q:"Hände hoch: Ist mehr als die Hälfte der Klasse überrascht?",yes:1,no:0}],
+ "Gemeinsamkeiten-Jagd":[{q:"Die Klasse stimmt per Daumen ab: Wie viele Gemeinsamkeiten zählen? (Langweilige zählen nicht)",count:4}],
+ "Überrasch mich!":[{q:"Die Klasse hat 3 Versuche. Wurde die Person erraten?",yes:0,no:2,yl:"Erraten",nl:"Nicht erraten"}]
+};
+
+function renderTeams(){
+  const max=Math.max(...st.pts);
+  $("teams").innerHTML=TEAMS0.map((t,i)=>`<div class="team${max>0&&st.pts[i]===max?" lead":""}" style="--c:${t.c}">
+    <input data-i="${i}" aria-label="Teamname" value="${st.names[i].replace(/[&"<>]/g,c=>({"&":"&amp;",'"':"&quot;","<":"&lt;",">":"&gt;"}[c]))}">
+    <div class="members">${st.kids.filter(k=>st.teamOf[k]===i).map(esc).join(", ")}</div><div class="pts">${st.pts[i]}</div>
+    <span class="corr">Korrektur</span><div class="pb small"><button class="m" data-i="${i}" data-v="-1" aria-label="minus 1">−1</button><button class="m" data-i="${i}" data-v="1" aria-label="plus 1">+1</button></div></div>`).join("");
+  $("round").textContent="Runde "+st.round;
+}
+$("teams").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;const i=+b.dataset.i,v=+b.dataset.v;st.pts[i]=Math.max(0,st.pts[i]+v);save();renderTeams()});
+$("teams").addEventListener("input",e=>{if(e.target.dataset.i){st.names[+e.target.dataset.i]=e.target.value;save()}});
+
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function drawClock(){$("time").textContent=fmt(left);$("ring").setAttribute("stroke-dashoffset",(276.5*(1-left/total)).toFixed(1))}
+function beep(win){try{ac=ac||new AudioContext();(win?[0,.12,.24]:[0,.35,.7]).forEach((d,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=win?[523,659,784][k]:(k===2?880:660);o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.3);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.32)})}catch(e){}}
+function stop(){clearInterval(timer);timer=null;$("startBtn").textContent="Start"}
+function toggle(){
+  try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+  if(timer){stop();return}
+  if(left<=0){left=total}
+  $("clock").classList.remove("done");$("startBtn").textContent="Pause";
+  timer=setInterval(()=>{left--;drawClock();if(left<=0){stop();beep();$("clock").classList.add("done")}},1000);
+}
+function newCard(){
+  stop();
+  let pool=DECK.map((_,i)=>i).filter(i=>!st.used.includes(i));
+  if(!pool.length){st.used=[];pool=DECK.map((_,i)=>i)}
+  const i=pool[Math.floor(Math.random()*pool.length)],c=DECK[i];cur=c;checked=[];checkedP=[];J=null;makePairs();
+  st.used.push(i);st.round++;save();
+  mult=Math.random()<.17?2:1;
+  $("card").classList.remove("empty");
+  $("tag").textContent=c.t;$("tag").style.background=c.c;
+  $("q").textContent=c.q;$("how").innerHTML=c.h;
+  $("x2").hidden=mult!==2;
+  total=left=c.s;drawClock();$("clock").classList.remove("done");
+  $("call").className="call";$("call").style.borderColor="";$("call").textContent="Uhr starten – los, sucht euch einen Partner!";
+  renderTeams();
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const key=(a,b)=>[a,b].sort().join("|");
+function makePairs(){
+  const here=st.kids.filter(k=>!st.absent.includes(k));
+  if(here.length<2){pairs=[];renderPairs();return}
+  let best=null,bs=1e9;
+  for(let t=0;t<400;t++){
+    const a=shuffle(here),ps=[];
+    for(let i=0;i+1<a.length;i+=2)ps.push([a[i],a[i+1]]);
+    if(a.length%2)ps[ps.length-1].push(a[a.length-1]);
+    let sc=0;
+    for(const p of ps)for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){sc+=(st.hist[key(p[i],p[j])]||0)*10;if(st.teamOf[p[i]]===st.teamOf[p[j]])sc+=3}
+    if(sc<bs){bs=sc;best=ps;if(sc===0)break}
+  }
+  pairs=best;
+  for(const p of pairs)for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const k=key(p[i],p[j]);st.hist[k]=(st.hist[k]||0)+1}
+  save();renderPairs();
+}
+function nmHtml(n){const t=st.teamOf[n];return `<span class="nm" style="--c:${t!=null?TEAMS0[t].c:"#999"}"><i></i>${esc(n)}</span>`}
+function renderPairs(){
+  $("pairsH").hidden=!pairs.length;
+  $("pairs").innerHTML=pairs.map(p=>`<div class="pair">${p.map(nmHtml).join('<span class="amp">&amp;</span>')}</div>`).join("");
+}
+function drawTeams(){
+  const a=shuffle(st.kids);st.teamOf={};a.forEach((k,i)=>st.teamOf[k]=i%4);
+}
+function renderAtt(){
+  $("att").innerHTML=st.kids.map((k,i)=>`<button data-k="${i}" class="${st.absent.includes(k)?"off":""}">${esc(k)}</button>`).join("")||'<span class="corr">Noch keine Namen.</span>';
+}
+$("classBtn").onclick=()=>{$("namesTa").value=st.kids.join("\n");renderAtt();$("classDlg").showModal()};
+$("closeClass").onclick=()=>$("classDlg").close();
+$("saveNames").onclick=()=>{
+  const list=[...new Set($("namesTa").value.split(/\n|;|,/).map(x=>x.trim()).filter(Boolean))];
+  st.kids=list;st.absent=st.absent.filter(k=>list.includes(k));st.hist={};drawTeams();pairs=[];save();renderTeams();renderPairs();renderAtt();
+  $("saveNames").textContent="Gespeichert – Teams neu ausgelost";setTimeout(()=>$("saveNames").textContent="Speichern & Teams auslosen",2500);
+};
+$("att").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=st.kids[+b.dataset.k];st.absent=st.absent.includes(k)?st.absent.filter(x=>x!==k):[...st.absent,k];save();renderAtt()});
+function swap(){
+  if(!cur){newCard();return}
+  let pool=DECK.map((_,i)=>i).filter(i=>DECK[i].t===cur.t&&DECK[i]!==cur&&!st.used.includes(i));
+  if(!pool.length)pool=DECK.map((_,i)=>i).filter(i=>DECK[i].t===cur.t&&DECK[i]!==cur);
+  if(!pool.length)return;
+  const i=pool[Math.floor(Math.random()*pool.length)];cur=DECK[i];st.used.push(i);save();
+  $("q").textContent=cur.q;
+  const q=$("card");q.classList.remove("pop");void q.offsetWidth;q.classList.add("pop");
+}
+function check(){
+  const c=$("call");
+  if(!cur){c.className="call";c.textContent="Erst eine Karte ziehen!";return}
+  if(pairs.length){
+    const freeP=pairs.map((_,k)=>k).filter(k=>!checkedP.includes(k));
+    if(!freeP.length){c.className="call";c.textContent="Alle Paare wurden gecheckt. Weiter mit „Neue Karte“!";return}
+    const k=freeP[Math.floor(Math.random()*freeP.length)];checkedP.push(k);
+    const p=pairs[k],sp=p[Math.floor(Math.random()*p.length)],about=p.filter(x=>x!==sp);
+    J={team:st.teamOf[sp]??0,step:0,sum:0,who:sp,about};
+    document.querySelectorAll(".pair").forEach((el,n)=>el.classList.toggle("hot",n===k));
+    renderJudge();return;
+  }
+  const free=[0,1,2,3].filter(i=>!checked.includes(i));
+  if(!free.length){c.className="call";c.textContent="Alle Teams wurden schon gecheckt. Weiter mit „Neue Karte“!";return}
+  const i=free[Math.floor(Math.random()*free.length)];checked.push(i);
+  J={team:i,step:0,sum:0};renderJudge();
+}
+function renderJudge(){
+  const c=$("call"),f=FLOWS[cur.t],t=J.team,name=esc(st.names[t]);
+  c.className="call on";c.style.borderColor=TEAMS0[t].c;
+  if(J.step<f.length){
+    const s=f[J.step];
+    const btns=s.count?Array.from({length:s.count},(_,n)=>`<button class="yes" data-a="${n}">${n}</button>`).join(""):`<button class="yes" data-a="y">${s.yl||"Ja"}</button><button class="no" data-a="n">${s.nl||"Nein"}</button>`;
+    c.innerHTML=`<div class="judge"><div class="steps">${J.who?`<b style="color:${TEAMS0[t].c}">${esc(J.who)}</b> (${name}) erzählt, was ${J.about.map(esc).join(" und ")} gesagt hat.`:`<b style="color:${TEAMS0[t].c}">${name}</b>: Eine Person erzählt, was ihr Partner gesagt hat.`}${f.length>1?` · Frage ${J.step+1} von ${f.length}`:""}</div><div class="jq">${s.q}</div><div class="jb">${btns}</div></div>`;
+  }else{
+    const p=J.sum*mult;
+    st.pts[t]+=p;save();renderTeams();
+    const el=$("teams").children[t];el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+    if(p>0)beep(true);
+    c.innerHTML=`<div class="judge"><div class="sum" style="color:${TEAMS0[t].c}">${p>0?"+"+p:"0"} Punkte für ${name}${J.who?" – danke, "+esc(J.who)+"!":""}${mult===2&&p>0?" (doppelt!)":""}</div><div class="jb"><button id="againBtn">${pairs.length?"Nächstes Paar checken":"Nächstes Team checken"}</button><button class="no" id="nextBtn">Neue Karte</button></div></div>`;
+    $("againBtn").onclick=check;$("nextBtn").onclick=newCard;J=null;
+  }
+}
+$("call").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b||!J)return;
+  const s=FLOWS[cur.t][J.step],a=b.dataset.a;
+  if(s.count){J.sum+=+a;J.step++}
+  else{J.sum+=a==="y"?s.yes:s.no;J.step=(a==="n"&&s.stop)?99:J.step+1}
+  renderJudge();
+});
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("startBtn").onclick=toggle;
+$("plusBtn").onclick=()=>{left+=30;total=Math.max(total,left);drawClock()};
+$("newBtn").onclick=newCard;$("swapBtn").onclick=swap;$("checkBtn").onclick=check;
+$("rulesBtn").onclick=()=>$("rules").showModal();$("closeRules").onclick=()=>$("rules").close();
+$("resetBtn").onclick=()=>{if($("resetBtn").dataset.sure){st=Object.assign(st,{pts:[0,0,0,0],round:0,used:[],hist:{}});pairs=[];renderPairs();save();renderTeams();$("resetBtn").textContent="Neues Spiel";delete $("resetBtn").dataset.sure}else{$("resetBtn").dataset.sure=1;$("resetBtn").textContent="Wirklich? Nochmal klicken";setTimeout(()=>{delete $("resetBtn").dataset.sure;$("resetBtn").textContent="Neues Spiel"},3000)}};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||$("rules").open||$("classDlg").open)return;const k=e.key.toLowerCase();if(k===" "){e.preventDefault();toggle()}else if(k==="n")newCard();else if(k==="c")check();else if(k==="t")swap()});
+renderTeams();drawClock();renderPairs();
+const hint=()=>{$("hint").hidden=st.kids.length>0};hint();$("saveNames").addEventListener("click",hint);
+}
+</script>
+</body>
+</html>

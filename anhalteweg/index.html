@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anhalteweg-Spiel</title>
+<meta name="claude:search" content="Lernspiel für den Physikunterricht zu Reaktionsweg, Bremsweg und Anhalteweg. Schülerinnen und Schüler rechnen Schritt für Schritt mit Tipps und Rechenweg, dann fährt ein Auto los und zeigt, ob es vor dem Kind hält oder mit welchem Tempo es aufprallt. Dazu ein Tempo-Check, ein Formel-Quiz und ein Spickzettel mit Bremswegtabelle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, klar, wie eine Verkehrsschul-Station
+   IDEA: Übungsstrecke mit Maßband auf dem Asphalt
+   PICTURE: Straße von der Seite, Auto fährt, gelbe/rote Spur zeigt Reaktions- und Bremsweg
+   COLOUR and TYPE: Schulblau #164A9C, Asphalt, Signalgelb, Rot #E2231A; Fredoka + Nunito
+   LAYOUT: blauer Kopf, Reiter, Straße oben, Rechenschritte darunter */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1420);--ink:light-dark(#18202e,#e9eef7);--soft:light-dark(#eef2f9,#1a2233);--line:light-dark(#c9d2e2,#2c3850);--blue:#164A9C;--blueInk:light-dark(#164A9C,#8fb4ff);--red:#E2231A;--yel:#F5B301;--grn:light-dark(#17803f,#4cd685);--grass:light-dark(#9fd27a,#2f5a2a);--walk:light-dark(#d8d8d2,#4a4d55);--road:#3b3f46}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.tab{font-family:Fredoka,Nunito,sans-serif}
+button{font-size:16px;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.band{padding:clamp(18px,3vw,32px) max(4vw,14px)}
+.wrap{max-width:1100px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05}
+header p{margin:4px 0 0;opacity:.9}
+.score{background:#fff;color:var(--blue);border-radius:14px;padding:8px 16px;font:600 20px Fredoka,sans-serif;white-space:nowrap}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,14px) 0;max-width:1100px;margin:0 auto}
+.tab{flex:none;background:var(--soft);color:var(--ink);border-radius:12px 12px 0 0}
+.tab[aria-selected=true]{background:var(--blue);color:#fff}
+</style>
+<header class="band"><div class="wrap">
+  <div><h1>Anhalteweg-Spiel</h1><p>Reaktionsweg · Bremsweg · Anhalteweg · Aufprall</p></div>
+  <style>
+.sc{display:flex;align-items:center;gap:10px;position:relative}
+.score{display:grid;line-height:1.1}.score small{font:600 14px Nunito,sans-serif;color:#5a6a85}
+.medal{font:600 15px Fredoka,sans-serif;background:var(--yel);color:#3a2a00;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.pop{position:absolute;right:0;top:-6px;font:600 28px Fredoka,sans-serif;color:var(--yel);pointer-events:none;animation:pop 1s forwards}
+@keyframes pop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-36px)}}
+.bar2{height:8px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden;margin-top:4px}.bar2 i{display:block;height:100%;background:var(--yel);transition:width .4s}
+</style>
+  <div class="sc"><div class="medal" id="medal">Anfänger</div><div class="score"><span id="score">0 Punkte</span><small id="nextlv"></small><div class="bar2"><i id="lvbar"></i></div></div></div>
+</div></header>
+<nav role="tablist">
+  <button class="tab" role="tab" data-t="blitz" aria-selected="true">Blitzabfrage</button>
+  <button class="tab" role="tab" data-t="drive" aria-selected="false">Bremstest</button>
+  <button class="tab" role="tab" data-t="tempo" aria-selected="false">Tempo-Check</button>
+  <button class="tab" role="tab" data-t="quiz" aria-selected="false">Formel-Quiz</button>
+  <button class="tab" role="tab" data-t="spick" aria-selected="false">Spickzettel</button>
+</nav>
+
+<style>
+section[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+select,input{font:16px Nunito,sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.pri{background:var(--blue);color:#fff}.sec{background:var(--soft);color:var(--ink)}
+.go{background:var(--grn);color:#fff;font-size:18px;min-height:52px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.case{background:var(--soft);border-radius:14px;padding:14px 18px;font-size:18px;margin-bottom:14px}
+.case{display:flex;gap:14px;align-items:center}.case b{color:var(--blueInk)}.ic{width:56px;height:56px;flex:none}
+.fig{position:relative;border-radius:14px;overflow:hidden;background:var(--grass)}
+.fig svg{display:block;width:100%;height:auto}
+.speedo{position:absolute;left:10px;top:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:10px;padding:4px 12px;font:600 18px Fredoka,sans-serif;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 0;font-size:15px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.result{margin-top:12px;border-radius:14px;padding:14px 18px;font-size:18px;display:none}
+.result.ok{display:block;background:light-dark(#e3f6ea,#123522);border:2px solid var(--grn)}
+.result.bad{display:block;background:light-dark(#fde7e6,#3a1514);border:2px solid var(--red)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+</style>
+
+<style>
+.steps{display:grid;gap:10px;margin:16px 0}
+.step{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.step.done{border-color:var(--grn)}
+.step h3{margin:0 0 8px;font-size:18px;display:flex;gap:10px;align-items:baseline}
+.step h3 span{flex:none;background:var(--blue);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-size:16px}
+.step.done h3 span{background:var(--grn)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row input{width:120px}
+.unit{font-weight:700;white-space:nowrap}
+.tip{margin-top:8px;background:light-dark(#fff6d9,#3a3110);border-left:5px solid var(--yel);padding:8px 12px;border-radius:8px}
+.fb{margin-top:6px;font-weight:700}.fb.y{color:var(--grn)}.fb.n{color:var(--red)}
+.mono{font-family:ui-monospace,Consolas,monospace}
+</style>
+
+<style>
+.ff{margin:-6px 0 14px;color:var(--blueInk);font-weight:700}
+.opts.bl{grid-template-columns:1fr 1fr}.opts.bl button{text-align:center;font-size:22px;min-height:64px}
+</style>
+<section id="blitz" class="band"><div class="wrap"><div class="qcard" id="bcard"></div></div></section>
+<style>
+.steps{display:grid;gap:10px;margin:16px 0}
+.step{border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.step.done{border-color:var(--grn);padding:8px 14px}
+.step h3{margin:0 0 8px;font-size:18px;display:flex;gap:10px;align-items:baseline}
+.step.done h3{margin:0;font-size:16px}
+.step h3 span{flex:none;background:var(--blue);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-size:16px}
+.step.done h3 span{background:var(--grn);width:24px;height:24px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.unit{font-weight:700;white-space:nowrap}
+.ans{min-width:110px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 12px;font:700 20px Nunito,sans-serif;background:var(--bg);cursor:pointer}
+.ans.act{border-color:var(--yel);box-shadow:0 0 0 2px var(--yel)}
+.ans.r{border-color:var(--grn)}.ans.w{border-color:var(--red)}
+.ans:empty::after{content:'…';opacity:.4}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin-top:10px}
+.kp button{background:var(--soft);color:var(--ink);font-size:22px;padding:0;min-height:48px}
+.kp .ok{background:var(--blue);color:#fff;font-size:17px}
+.tip{margin-top:8px;background:light-dark(#fff6d9,#3a3110);border-left:5px solid var(--yel);padding:8px 12px;border-radius:8px}
+.tip table{margin-top:6px;font-size:14px}
+.fb{margin-top:6px;font-weight:700}.fb.y{color:var(--grn)}.fb.n{color:var(--red)}
+.pri.on{outline:3px solid var(--yel)}
+@media(max-width:700px){.fig{position:sticky;top:0;z-index:5;border-radius:0 0 12px 12px;box-shadow:0 4px 10px rgba(0,0,0,.25)}}
+</style>
+
+<section id="drive" class="band" hidden><div class="wrap">
+  <div class="bar">
+    <select id="dsel" aria-label="Aufgabe wählen">
+      <optgroup label="Zufall">
+        <option value="r1">Zufall: leicht</option>
+        <option value="r2">Zufall: mittel (auch Handy)</option>
+        <option value="r3">Zufall: Profi (auch Assistent)</option>
+      </optgroup>
+      <optgroup label="Vom Arbeitsblatt">
+        <option value="50,1,20">Aufgabe 1: 50 km/h, Kind 20 m</option>
+        <option value="30,1,15,v">Aufgabe 2 Auto A: 30 km/h, 15 m</option>
+        <option value="40,1,15,v">Aufgabe 2 Auto B: 40 km/h, 15 m</option>
+        <option value="50,1,15,v">Aufgabe 2 Auto C: 50 km/h, 15 m</option>
+        <option value="50,1,25">Aufgabe 3.1: aufmerksam, 25 m</option>
+        <option value="50,2,25">Aufgabe 3.2: Handy, 25 m</option>
+        <option value="50,0.1,20">Zusatz B: Assistent, 20 m</option>
+        <option value="50,0.1,10">Zusatz B: Assistent, 10 m</option>
+        <option value="50,1,10">Zusatz B: Mensch, 10 m</option>
+      </optgroup>
+    </select>
+    <button class="pri" id="dnew">Neue Situation</button>
+  </div>
+  <div class="case" id="dcase"></div>
+  <div class="fig" id="dfig"><svg id="droad" viewBox="0 0 1000 267"></svg><div class="speedo" id="dspd"></div></div>
+  <div class="legend" id="dleg"></div>
+  <div class="steps" id="dsteps"></div>
+  <div class="row"><button class="go" id="dgo" hidden>Nochmal fahren</button><button class="pri" id="dnext" hidden>Nächste Situation</button></div>
+  <div class="result" id="dres"></div>
+</div></section>
+
+<section id="tempo" class="band" hidden><div class="wrap">
+  <div class="bar">
+    <select id="tsel" aria-label="Fahrer wählen">
+      <option value="1">Fahrer aufmerksam (1 s)</option>
+      <option value="2">Fahrer schaut aufs Handy (2 s)</option>
+      <option value="0.1">Notbremsassistent (0,1 s)</option>
+    </select>
+    <button class="pri" id="tnew">Neue Situation</button>
+  </div>
+  <div class="case" id="tcase"></div>
+  <div class="fig" id="tfig"><svg id="troad" viewBox="0 0 1000 267"></svg><div class="speedo" id="tspd"></div></div>
+  <div class="legend" id="tleg"></div>
+  <div class="step" style="margin:16px 0">
+    <h3><span>?</span>Wie schnell darf das Auto höchstens fahren, damit es noch vor dem Kind hält?</h3>
+    <div class="row"><button class="sec" id="tminus" aria-label="langsamer">−</button><input id="tv" type="range" min="10" max="70" value="40" style="flex:1;min-width:120px;padding:0" aria-label="Tempo"><button class="sec" id="tplus" aria-label="schneller">+</button><span class="unit" id="tvn" style="font-size:20px">40 km/h</span></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="tlock">Tempo festlegen und nachrechnen</button></div>
+    <div id="tcalc"></div>
+  </div>
+  <button class="go" id="tgo" disabled>Mit diesem Tempo fahren</button>
+  <div class="result" id="tres"></div>
+</div></section>
+
+<style>
+.qcard{border:2px solid var(--line);border-radius:16px;padding:18px;max-width:760px}
+.qcard h2{margin:0 0 14px;font-size:clamp(20px,3vw,26px);line-height:1.2}
+.opts{display:grid;gap:10px}
+.opts button{background:var(--soft);color:var(--ink);text-align:left;font:700 17px Nunito,sans-serif;padding:10px 14px}
+.opts button.right{background:var(--grn);color:#fff}.opts button.wrong{background:var(--red);color:#fff}
+.prog{font-weight:700;color:var(--blueInk);margin-bottom:6px}
+</style>
+<section id="quiz" class="band" hidden><div class="wrap"><div class="qcard" id="qcard"></div></div></section>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.box{border:2px solid var(--line);border-radius:14px;padding:14px 18px}
+.box h3{margin:0 0 8px;color:var(--blueInk)}
+.f{font-size:20px;margin:6px 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:4px 6px;text-align:right;white-space:nowrap}th{background:var(--soft)}
+.scroll{overflow-x:auto}
+ol{padding-left:22px;margin:0}
+</style>
+<section id="spick" class="band" hidden><div class="wrap grid2">
+  <div class="box"><h3>Punkte und Stufen</h3><p style="margin:0 0 8px">Blitzabfrage: 1 Punkt, ab 3 richtig in Folge 2 Punkte. Bremstest: 2 Punkte pro Schritt, mit Hilfe 1. Tempo-Check: bis zu 5 Punkte.<br>Stufen: Anfänger, Fahrschüler (15), Verkehrsprofi (40), Bremsmeister (80), Physik-Champion (150).</p><button class="sec" id="reset">Punkte auf 0 setzen</button></div>
+  <div class="box"><h3>Formeln (v in km/h, Wege in m)</h3>
+    <p class="f">Reaktionsweg: <b>s<sub>R</sub> = v : 10 · 3</b></p>
+    <p style="margin:0">Handy (2 s): · 3 · 2 &nbsp;|&nbsp; Assistent (0,1 s): · 0,3</p>
+    <p class="f">Bremsweg: <b>s<sub>B</sub> = ½ · (v : 10)²</b></p>
+    <p class="f">Anhalteweg: <b>s<sub>A</sub> = s<sub>R</sub> + s<sub>B</sub></b></p>
+  </div>
+  <div class="box"><h3>So findest du das Aufpralltempo</h3><ol>
+    <li>Reaktionsweg berechnen.</li><li>Restweg = Abstand − Reaktionsweg.</li><li>Bremsweg berechnen.</li>
+    <li>Fehlender Weg = Bremsweg − Restweg.</li><li>In der Tabelle das Tempo suchen, dessen Bremsweg so lang ist wie der fehlende Weg.</li></ol></div>
+  <div class="box"><h3>Bremsweg (trocken, gute Bremsen)</h3><div class="scroll"><table id="tbl"></table></div></div>
+  <div class="box"><h3>Aufprall wie ein Sturz aus …</h3><table>
+    <tr><th>Tempo</th><th>Höhe</th><th>Todesrisiko Fußgänger</th></tr>
+    <tr><td>30 km/h</td><td>3,5 m</td><td>unter 10 %</td></tr>
+    <tr><td>50 km/h</td><td>10 m</td><td>etwa 20–50 %</td></tr>
+    <tr><td>70 km/h</td><td>20 m</td><td>etwa 75–90 %</td></tr></table>
+    <p style="margin:8px 0 0;font-size:14px">Grobe Richtwerte wie auf dem Arbeitsblatt.</p></div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('de-DE');
+const TBL=[[10,.5],[15,1.1],[20,2],[25,3.1],[30,4.5],[35,6.1],[40,8],[45,10.1],[50,12.5],[55,15.1],[60,18]];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LV=[[0,'Anfänger'],[15,'Fahrschüler'],[40,'Verkehrsprofi'],[80,'Bremsmeister'],[150,'Physik-Champion']];
+let pts=0;try{pts=+localStorage.getItem('ahw-pts')||0}catch(e){}
+function showPts(){$('#score').textContent=pts+(pts===1?' Punkt':' Punkte');let i=0;while(i<LV.length-1&&pts>=LV[i+1][0])i++;
+  $('#medal').textContent=LV[i][1];const nx=LV[i+1];$('#nextlv').textContent=nx?`noch ${nx[0]-pts} bis ${nx[1]}`:'höchste Stufe!';
+  $('#lvbar').style.width=nx?((pts-LV[i][0])/(nx[0]-LV[i][0])*100)+'%':'100%';try{localStorage.setItem('ahw-pts',pts)}catch(e){}}
+const add=n=>{if(!n)return;const old=$('#medal').textContent;pts=Math.max(0,pts+n);showPts();
+  const p=document.createElement('div');p.className='pop';p.textContent=(n>0?'+':'')+n;$('.sc').appendChild(p);setTimeout(()=>p.remove(),1000);
+  if($('#medal').textContent!==old&&n>0){$('#medal').animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],600)}};
+showPts();
+const ICON=t=>`<img class="ic" alt="" src="img/${t===1?'stoppuhr':t===2?'handy':'radar'}.webp">`;
+const tTxt=t=>t===1?'1 s (aufmerksam)':t===2?'2 s (schaut aufs Handy)':'0,1 s (Notbremsassistent)';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const num=s=>parseFloat(String(s).replace(',','.'));
+function calc(v,t,d){const sR=v/10*3*t,sB=.5*(v/10)**2,sA=sR+sB,rest=Math.max(0,d-sR),fits=sA<=d+1e-9,miss=Math.max(0,sB-rest);
+  return{v,t,d,sR,sB,sA,rest,fits,miss,vImp:fits?0:Math.min(v,10*Math.sqrt(2*miss)),M:Math.max(d,Math.min(sA,d+15))+6}}
+const tblHTML='<div class="scroll"><table><tr><th>km/h</th>'+TBL.map(r=>`<td>${r[0]}</td>`).join('')+'</tr><tr><th>m</th>'+TBL.map(r=>`<td>${fmt(r[1])}</td>`).join('')+'</tr></table></div>';
+
+/* Tabs */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section.band').forEach(s=>s.hidden=s.id!==b.dataset.t)});
+$('#tbl').innerHTML=tblHTML.replace(/^<div class="scroll"><table>|<\/table><\/div>$/g,'');
+
+/* Ziffernblock statt Handy-Tastatur */
+const PAD=okLabel=>`<div class="kp">${['7','8','9','⌫','4','5','6',',','1','2','3','0'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button class="ok" data-k="ok" style="grid-column:span 4">${okLabel}</button></div>`;
+function bindPad(root,getBox,onOk){root.querySelectorAll('.kp [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,box=getBox();
+  if(k==='ok')return onOk();if(!box)return;let v=box.textContent;
+  if(k==='⌫')v=v.slice(0,-1);else if(k===','){if(!v.includes(','))v=(v||'0')+','}else if(v.length<6)v+=k;
+  box.textContent=v;box.classList.remove('w','r')})}
+
+/* Straße */
+const X0=170,CW=161,CH=62;
+function car(x,br){return `<image href="img/${br?'auto_bremse':'auto'}.webp" x="${x-CW}" y="178" width="${CW}" height="${CH}"/>`}
+function kid(x,hit){return `${hit?`<circle cx="${x+24}" cy="200" r="46" fill="#E2231A" opacity=".4"/>`:''}<image href="img/kind.webp" x="${x-4}" y="162" width="56" height="78"/>`}
+function road(svg,c,pos,o={}){
+  const P=o.plan||{},M=c.M,k=(1000-X0-40)/M,px=m=>Math.min(995,X0+m*k),step=M>60?10:5;
+  let s=`<image href="img/strasse.webp" x="0" y="0" width="1000" height="267" preserveAspectRatio="none"/>`;
+  for(let m=0;m<=M;m+=step)s+=`<line x1="${px(m)}" x2="${px(m)}" y1="238" y2="${m%10?245:249}" stroke="#222" stroke-width="2"/><text x="${px(m)}" y="263" font-size="17" font-weight="700" text-anchor="middle" fill="#222" font-family="Nunito">${m} m</text>`;
+  s+=`<line x1="${X0}" x2="${X0}" y1="137" y2="237" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>`;
+  if(c.van)s+=`<image href="img/lieferwagen.webp" x="${px(c.d)-150}" y="118" width="142" height="66"/>`;
+  if(P.r)s+=`<rect x="${X0}" y="146" width="${px(c.sR*P.r)-X0}" height="14" rx="3" fill="#F5B301" stroke="#000" stroke-opacity=".3"/>`;
+  if(P.rest&&c.rest>0)s+=`<g stroke="#fff" stroke-width="3" opacity="${P.rest}"><line x1="${px(c.sR)}" x2="${px(c.sR)+(px(c.d)-px(c.sR))*P.rest}" y1="170" y2="170"/><line x1="${px(c.sR)}" x2="${px(c.sR)}" y1="164" y2="176"/></g>`;
+  if(P.b)s+=`<rect x="${px(c.sR)}" y="146" width="${px(c.sR+c.sB*P.b)-px(c.sR)}" height="14" rx="3" fill="#E2231A" stroke="#000" stroke-opacity=".3"/>`;
+  if(P.a)s+=c.sA<M?`<line x1="${px(c.sA)}" x2="${px(c.sA)}" y1="138" y2="184" stroke="#fff" stroke-width="4" opacity="${P.a}"/>`:`<path d="M975 142L995 153 975 164Z" fill="#fff" opacity="${P.a}"/>`;
+  if(P.miss&&!c.fits)s+=`<rect x="${px(c.d)}" y="142" width="${(px(c.sA)-px(c.d))*P.miss}" height="22" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/>`;
+  if(o.seg){const stop=Math.min(pos,c.sA);
+    s+=`<rect x="${X0}" y="230" width="${px(Math.min(c.sR,stop))-X0}" height="7" fill="#F5B301"/>`;
+    if(stop>c.sR)s+=`<rect x="${px(c.sR)}" y="230" width="${px(stop)-px(c.sR)}" height="7" fill="#E2231A"/>`}
+  if(o.trail){const T=o.trail,a=px(T.a),b=px(Math.max(T.a,T.b));s+=T.dash?`<rect x="${a}" y="142" width="${b-a}" height="22" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 4"/>`:T.col==='#fff'?`<rect x="${a}" y="168" width="${b-a}" height="5" fill="#fff"/>`:`<rect x="${a}" y="230" width="${b-a}" height="7" fill="${T.col}"/>`}
+  s+=kid(px(c.d),o.hit)+car(px(pos),o.brake);
+  if(o.X){const x=Math.max(70,Math.min(930,px(o.X.at)));s+=`<g stroke="#E2231A" stroke-width="20" stroke-linecap="round"><line x1="${x-55}" y1="135" x2="${x+55}" y2="238"/><line x1="${x+55}" y1="135" x2="${x-55}" y2="238"/></g><text x="${x}" y="110" font-size="46" font-weight="700" text-anchor="middle" fill="#E2231A" stroke="#fff" stroke-width="7" paint-order="stroke" font-family="Fredoka,sans-serif">${o.X.txt}</text>`}
+  if(o.ok){const x=Math.max(70,Math.min(930,px(o.ok)));s+=`<path d="M${x-40} 175l28 30 56-64" fill="none" stroke="#17803f" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`}
+  svg.innerHTML=s;
+}
+function tween(fn,done,dur=700){if(RM){fn(1);return done&&done()}let t0=null;const f=n=>{if(t0===null)t0=n;const u=Math.min(1,(n-t0)/dur);fn(u);u<1?requestAnimationFrame(f):done&&done()};requestAnimationFrame(f)}
+function drive(svg,spd,fig,c,plan,done){
+  const vms=c.v/3.6,T=2*c.sB/vms,slow=1.6;let t0=null;
+  const f=now=>{if(t0===null)t0=now;const t=RM?1e9:(now-t0)/1000/slow;let x,v,ph;
+    if(t<c.t){x=c.sR*t/c.t;v=c.v;ph='Reagieren …'}
+    else{const u=Math.min(1,(t-c.t)/T);x=c.sR+c.sB*(1-(1-u)**2);v=c.v*(1-u);ph='Bremsen …'}
+    if(x>=c.d){road(svg,c,c.d,{plan,seg:1,hit:1,brake:c.d>c.sR});spd.textContent=`Aufprall mit ${Math.round(c.vImp)} km/h!`;fig.classList.remove('shake');void fig.offsetWidth;fig.classList.add('shake');return done()}
+    road(svg,c,x,{plan,seg:1,brake:t>=c.t});spd.textContent=`${Math.round(v)} km/h · ${ph}`;
+    if(t>=c.t+T){spd.textContent='0 km/h · steht';return done()}
+    requestAnimationFrame(f)};
+  requestAnimationFrame(f)}
+const fall=v=>(v/3.6)**2/19.62;
+function resultHTML(c){return c.fits?`<b>Geschafft!</b> Das Auto hält ${fmt(c.d-c.sA,2)} m vor dem Kind.`
+  :`<b>Aufprall mit etwa ${Math.round(c.vImp)} km/h.</b> Das ist ungefähr wie ein Sturz aus ${fmt(fall(c.vImp))} m Höhe.${c.d<=c.sR?' Das Auto hat noch gar nicht gebremst, als es das Kind erreicht.':''}`}
+const LEG={r:['#F5B301','Reaktionsweg'],b:['#E2231A','Bremsweg']};
+
+/* Modus 1: Bremstest */
+let C,steps,cur,plan;
+function newDrive(){
+  const o=$('#dsel').value;let v,t,d;
+  if(o==='r1'){v=pick([30,40,50,60]);t=1;d=pick([10,15,20,25,30,35,40])}
+  else if(o==='r2'){v=pick([30,35,40,45,50,55,60]);t=pick([1,1,2]);d=pick([10,15,20,25,30,35,40,45])}
+  else if(o==='r3'){v=pick([30,35,40,45,50,55,60]);t=pick([.1,1,2]);d=8+Math.floor(Math.random()*35)}
+  else[v,t,d]=o.split(',').map(Number);
+  C=calc(v,t,d);C.van=o.endsWith(',v')||(o!=='r1'&&o.length===2&&Math.random()<.3);plan={};
+  $('#dcase').innerHTML=`${ICON(t)}<span>${C.van?'Ein Lieferwagen parkt am Straßenrand. ':''}Ein Auto fährt mit <b>${v} km/h</b>. <b>${d} m</b> vor dem Auto ${C.van?'läuft hinter dem Lieferwagen':'läuft'} ein Kind auf die Straße. Reaktionszeit: <b>${tTxt(t)}</b>.</span>`;
+  const f=t===1?'s<sub>R</sub> = v : 10 · 3':t===2?'s<sub>R</sub> = v : 10 · 3 · 2':'s<sub>R</sub> = v : 10 · 0,3',w=fmt(v/10);
+  steps=[
+    {p:'r',l:'Reaktionsweg',q:'Wie lang ist der Reaktionsweg?',u:'m',a:C.sR,h:`${f}<br>${v} : 10 = ${w} → ${w} · ${t===.1?'0,3':t===2?'3 · 2':'3'} = ?`},
+    {p:'rest',l:'Restweg',q:'Wie viele Meter bleiben danach noch zum Bremsen?',u:'m',a:C.rest,h:`Restweg = Abstand − Reaktionsweg<br>${d} − ${fmt(C.sR,2)} = ?<br>Kommt weniger als 0 heraus, ist der Restweg 0.`},
+    {p:'b',l:'Bremsweg',q:`Wie lang ist der Bremsweg bei ${v} km/h?`,u:'m',a:C.sB,h:`s<sub>B</sub> = ½ · (v : 10)²<br>${v} : 10 = ${w} → ${w}² = ${fmt((v/10)**2,2)} → davon die Hälfte = ?`},
+    {p:'a',l:'Anhalteweg',q:'Wie lang ist der Anhalteweg?',u:'m',a:C.sA,h:`s<sub>A</sub> = s<sub>R</sub> + s<sub>B</sub><br>${fmt(C.sR,2)} + ${fmt(C.sB,2)} = ?`},
+    {l:'Hält es',q:`Hält das Auto vor dem Kind (Abstand ${d} m)?`,yn:1,a:C.fits,h:`Vergleiche: Anhalteweg ${fmt(C.sA,2)} m und Abstand ${d} m. Ist der Anhalteweg kürzer als der Abstand?`}];
+  if(!C.fits)steps.push(
+    {p:'miss',l:'Fehlender Weg',q:'Wie viele Meter Bremsweg fehlen?',u:'m',a:C.miss,h:`Fehlender Weg = Bremsweg − Restweg<br>${fmt(C.sB,2)} − ${fmt(C.rest,2)} = ?`},
+    {l:'Aufpralltempo',q:'Mit welchem Tempo trifft das Auto das Kind? (Tabelle)',u:'km/h',a:C.vImp,tol:3,
+     h:C.d<=C.sR?'Das Auto hat noch gar nicht gebremst. Wie schnell fährt es also noch?':`Suche ${fmt(C.miss,2)} m in der Zeile „m“ (oder den Wert, der am nächsten dran ist). Das Tempo darüber ist die Lösung.${tblHTML}`});
+  steps.forEach(s=>{s.help=0;s.wrong=0;s.val=''});cur=0;
+  $('#dres').className='result';$('#dleg').innerHTML='';$('#dgo').hidden=$('#dnext').hidden=true;$('#dspd').textContent=`${v} km/h`;
+  road($('#droad'),C,0,{plan});renderSteps();
+}
+function renderSteps(){
+  $('#dsteps').innerHTML=steps.slice(0,cur+1).map((s,i)=>{
+    if(i<cur)return `<div class="step done"><h3><span>✓</span>${s.l}: ${s.yn?(s.a?'Ja':'Nein'):fmt(s.a,s.tol?0:2)+' '+s.u}${s.note?` <small>(${s.note})</small>`:''}</h3></div>`;
+    if(i>=steps.length)return '';
+    return `<div class="step"><h3><span>${i+1}</span>${s.q}</h3>
+    <div class="row">${s.yn?'<button class="pri" data-yn="1">Ja</button><button class="pri" data-yn="0">Nein</button>':`<div class="ans act" id="ans">${s.val}</div><span class="unit">${s.u}</span>`}<button class="sec" id="hb">${s.help?'Hilfe ausblenden':'Hilfe'}</button></div>
+    ${s.help?`<div class="tip">${s.h}</div>`:''}${s.yn?'':PAD('Prüfen')}<div class="fb n" id="fb"></div></div>`}).join('');
+  const s=steps[cur];if(!s)return;const box=$('#dsteps').lastElementChild;
+  $('#hb').onclick=()=>{s.val=$('#ans')?$('#ans').textContent:'';s.help=s.help?0:1;s.used=1;renderSteps()};
+  if(s.yn)box.querySelectorAll('[data-yn]').forEach(b=>b.onclick=()=>check(s,(b.dataset.yn==='1')===s.a));
+  else bindPad(box,()=>$('#ans'),()=>{if(busy)return;const x=num($('#ans').textContent);if(isNaN(x))return;tryAns(s,x)});
+}
+let busy=false;
+function tryAns(s,x){const ok=Math.abs(x-s.a)<=(s.tol||Math.max(.11,s.a*.02)),sv=$('#droad');
+  if(!['r','rest','b','a','miss'].includes(s.p))return check(s,ok);
+  busy=true;const lo=x<s.a,txt=lo?'zu kurz':'zu lang';
+  const st=s.p==='b'?C.sR:s.p==='rest'?C.sR:s.p==='miss'?C.d:0,mv=['r','b','a'].includes(s.p),end=Math.min(C.M-.5,st+x);
+  const col={r:'#F5B301',b:'#E2231A',a:'#7fb2ff',rest:'#fff'}[s.p];
+  const fin=()=>{const o={plan,trail:{a:st,b:end,col,dash:s.p==='miss'},brake:mv&&end>C.sR+.01};if(ok)o.ok=end;else o.X={at:end,txt};
+    road(sv,C,mv?end:0,o);if(!ok){const f=$('#dfig');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
+    setTimeout(()=>{busy=false;road(sv,C,0,{plan});check(s,ok)},ok?700:1600)};
+  if(s.p==='b')road(sv,C,C.sR,{plan,brake:1});
+  tween(u=>{const e=s.p==='b'?st+(end-st)*(1-(1-u)**2):st+(end-st)*u;road(sv,C,mv?e:0,{plan,trail:{a:st,b:e,col,dash:s.p==='miss'},brake:mv&&e>C.sR+.01})},fin,mv?1300:800)}
+function check(s,ok){
+  if(ok){add(s.used?1:2);s.note=s.used?'+1':'+2';return next(s)}
+  s.wrong++;if(s.wrong>=2){s.note='Lösung';return next(s)}
+  if($('#ans'))$('#ans').classList.add('w');$('#fb').textContent=s.yn?'Noch nicht. Vergleiche Anhalteweg und Abstand.':`Noch nicht, ${num($('#ans').textContent)<s.a?(s.u==='m'?'zu kurz':'zu niedrig'):(s.u==='m'?'zu lang':'zu hoch')}. Rechne nach oder tippe auf „Hilfe“.`}
+function next(s){cur++;renderSteps();legendDrive();
+  if(s.p)tween(u=>{plan[s.p]=u;road($('#droad'),C,0,{plan})});
+  if(cur>=steps.length)setTimeout(go,RM?0:800)}
+function legendDrive(){const done=steps.slice(0,cur);$('#dleg').innerHTML=done.filter(s=>s.p).map(s=>`<span>${LEG[s.p]?`<i style="background:${LEG[s.p][0]}"></i>`:''}${s.l} ${fmt(s.a,2)} m</span>`).join('')}
+function go(){$('#dgo').hidden=$('#dnext').hidden=true;$('#dres').className='result';
+  drive($('#droad'),$('#dspd'),$('#dfig'),C,plan,()=>{const r=$('#dres');r.className='result '+(C.fits?'ok':'bad');r.innerHTML=resultHTML(C);$('#dgo').hidden=$('#dnext').hidden=false})}
+$('#dgo').onclick=go;$('#dnext').onclick=newDrive;$('#dnew').onclick=newDrive;$('#dsel').onchange=newDrive;
+
+/* Modus 2: Tempo-Check */
+let TC,TV=40;
+function tRoad(v){road($('#troad'),calc(v,TC.t,TC.d),0)}
+function newTempo(){const t=num($('#tsel').value),d=pick([10,12,15,18,20,25,30,35]);
+  TC={t,d,vmax:100*(-.3*t+Math.sqrt(.09*t*t+.02*d))};
+  $('#tcase').innerHTML=`${ICON(t)}<span>Ein Kind läuft <b>${d} m</b> vor dem Auto auf die Straße. Reaktionszeit: <b>${tTxt(t)}</b>. Finde das <b>höchste Tempo</b>, bei dem das Auto gerade noch hält. Erst rechnen, dann fahren.</span>`;
+  $('#tcalc').innerHTML='';$('#tres').className='result';$('#tleg').innerHTML='';$('#tgo').disabled=true;$('#tspd').textContent='';
+  ['#tv','#tminus','#tplus','#tlock'].forEach(x=>$(x).disabled=false);setV(TV)}
+function setV(v){TV=Math.min(70,Math.max(10,+v));$('#tv').value=TV;$('#tvn').textContent=TV+' km/h';tRoad(TV)}
+$('#tv').oninput=e=>setV(e.target.value);$('#tminus').onclick=()=>setV(TV-1);$('#tplus').onclick=()=>setV(TV+1);
+$('#tlock').onclick=()=>{const v=TV,c=calc(v,TC.t,TC.d);let help=0,yn=null,act=0;
+  ['#tv','#tminus','#tplus','#tlock'].forEach(x=>$(x).disabled=true);
+  const f=TC.t===1?'v : 10 · 3':TC.t===2?'v : 10 · 3 · 2':'v : 10 · 0,3',F=[['Reaktionsweg',c.sR],['Bremsweg',c.sB],['Anhalteweg',c.sA]];
+  $('#tcalc').innerHTML=`<p style="margin:12px 0 6px">Rechne für <b>${v} km/h</b>. Tippe ein Feld an und gib die Zahl ein:</p>
+  ${F.map((x,i)=>`<div class="row" style="margin-bottom:6px"><span style="width:120px">${x[0]}</span><div class="ans${i?'':' act'}" data-f="${i}"></div><span class="unit">m</span></div>`).join('')}
+  ${PAD('weiter ↓')}
+  <div class="row" style="margin:10px 0 6px"><span style="width:120px">Hält es?</span><button class="sec" data-y="1">Ja</button><button class="sec" data-y="0">Nein</button></div>
+  <div class="row"><button class="pri" id="tchk">Prüfen</button><button class="sec" id="ttip">Hilfe</button></div><div id="tfb"></div>`;
+  const boxes=[...document.querySelectorAll('#tcalc .ans')],yb=[...document.querySelectorAll('#tcalc [data-y]')];
+  const setAct=i=>{act=i;boxes.forEach((b,j)=>b.classList.toggle('act',j===i))};
+  boxes.forEach((b,i)=>b.onclick=()=>setAct(i));
+  bindPad($('#tcalc'),()=>boxes[act],()=>setAct((act+1)%3));
+  yb.forEach(b=>b.onclick=()=>{yn=b.dataset.y==='1';yb.forEach(x=>x.className=x===b?'pri':'sec')});
+  $('#ttip').onclick=()=>{help=1;$('#tfb').innerHTML=`<div class="tip">s<sub>R</sub> = ${f}<br>s<sub>B</sub> = ½ · (v : 10)²<br>s<sub>A</sub> = s<sub>R</sub> + s<sub>B</sub><br>Hält es? Vergleiche s<sub>A</sub> mit ${TC.d} m.</div>`};
+  $('#tchk').onclick=()=>{const okN=boxes.map((b,i)=>{const x=num(b.textContent),a=F[i][1],r=Math.abs(x-a)<=Math.max(.11,a*.02);b.classList.toggle('r',r);b.classList.toggle('w',!r);return r}).every(Boolean),ynOk=yn===c.fits;
+    if(okN&&ynOk){add(help?1:2);$('#tfb').innerHTML=`<div class="fb y">Alles richtig! +${help?1:2} Punkte. Jetzt fahren.</div>`;$('#tchk').disabled=$('#ttip').disabled=true;$('#tgo').disabled=false}
+    else $('#tfb').innerHTML=`<div class="fb n">${okN?'':'Rot markierte Felder stimmen noch nicht. '}${yn===null?'Entscheide noch: Hält es?':ynOk?'':'„Hält es?“ passt nicht zum Anhalteweg.'}</div>`}};
+$('#tgo').onclick=()=>{const c=calc(TV,TC.t,TC.d);$('#tgo').disabled=true;
+  drive($('#troad'),$('#tspd'),$('#tfig'),c,{},()=>{$('#tleg').innerHTML=`<span><i style="background:#F5B301"></i>Reaktionsweg ${fmt(c.sR,2)} m</span><span><i style="background:#E2231A"></i>Bremsweg ${fmt(c.sB,2)} m</span><span><b>Anhalteweg ${fmt(c.sA,2)} m</b></span>`;
+    const m=Math.floor(TC.vmax),r=$('#tres');let p=0,txt;
+    if(!c.fits)txt=`Zu schnell! ${resultHTML(c)}`;
+    else if(TV>=m-3){p=3;txt=`<b>Perfekt!</b> Das Auto hält ${fmt(c.d-c.sA,2)} m vor dem Kind.`}
+    else{p=1;txt=`<b>Es hält</b>, aber du warst sehr vorsichtig.`}
+    if(p)add(p);r.className='result '+(c.fits?'ok':'bad');r.innerHTML=`${txt}<br>Höchstes Tempo: etwa <b>${m} km/h</b>.${p?` +${p} Punkte`:''} <button class="sec" id="tagain" style="margin-left:8px">Nächste Situation</button>`;
+    $('#tagain').onclick=newTempo})};
+$('#tnew').onclick=newTempo;$('#tsel').onchange=newTempo;
+
+/* Modus 0: Blitzabfrage */
+let B;
+const uniq=(a,c)=>{const o=[c];for(const x of a)if(x>0&&!o.some(y=>Math.abs(y-x)<.01))o.push(x);let k=1;while(o.length<4){const x=c+k*5;if(!o.some(y=>Math.abs(y-x)<.01))o.push(x);k++}return o.slice(0,4)};
+function bq(){const v=pick([10,20,30,40,50,60]),w=v/10,typ=pick(['r','r','b','b','a','h']);
+  const sR=w*3,sB=w*w/2,sA=sR+sB;
+  if(typ==='r')return{q:`Reaktionsweg bei <b>${v} km/h</b>?`,f:'s<sub>R</sub> = v : 10 · 3',c:sR,o:uniq([w,w*3*2,w*w,sR+3],sR),u:'m',e:`${v} : 10 = ${w}, ${w} · 3 = ${fmt(sR)} m`};
+  if(typ==='b')return{q:`Bremsweg bei <b>${v} km/h</b>?`,f:'s<sub>B</sub> = (v : 10)² : 2',c:sB,o:uniq([w*w,w*3,w/2,sB*2+1],sB),u:'m',e:`${v} : 10 = ${w}, ${w}² = ${w*w}, : 2 = ${fmt(sB)} m`};
+  if(typ==='a')return{q:`Anhalteweg bei <b>${v} km/h</b>?`,f:'s<sub>A</sub> = s<sub>R</sub> + s<sub>B</sub>',c:sA,o:uniq([sR,sB,sR+w*w,sA+5],sA),u:'m',e:`${fmt(sR)} m + ${fmt(sB)} m = ${fmt(sA)} m`};
+  const d=pick([10,15,20,25,30,40,50]),ok=sA<=d;
+  return{q:`<b>${v} km/h</b>, Kind <b>${d} m</b> entfernt. Hält das Auto?`,f:'Anhalteweg mit dem Abstand vergleichen',yn:1,c:ok,e:`Anhalteweg ${fmt(sR)} + ${fmt(sB)} = ${fmt(sA)} m ${ok?'≤':'>'} ${d} m`}}
+function newBlitz(){B={i:0,n:10,ok:0,streak:0,t0:Date.now()};showB()}
+function showB(){const c=$('#bcard');
+  if(B.i>=B.n){const s=Math.round((Date.now()-B.t0)/1000);c.innerHTML=`<h2>${B.ok} von ${B.n} richtig</h2><p>Zeit: ${s} Sekunden. ${B.ok>=8?'Stark!':'Noch eine Runde?'}</p><button class="pri" id="bre">Neue Runde</button>`;$('#bre').onclick=newBlitz;return}
+  const q=bq();let done=false;
+  const opts=q.yn?[[true,'Ja, es hält'],[false,'Nein, Aufprall']]:q.o.map(x=>[x,fmt(x)+' '+q.u]).sort(()=>Math.random()-.5);
+  c.innerHTML=`<div class="prog">Frage ${B.i+1} von ${B.n}${B.streak>1?` · ${B.streak} richtig in Folge${B.streak>=3?' (Bonus: 2 Punkte pro Frage)':''}`:''}</div><h2>${q.q}</h2><p class="ff">Faustformel: ${q.f}</p><div class="opts bl">${opts.map((o,i)=>`<button data-i="${i}">${o[1]}</button>`).join('')}</div><div id="bex"></div>`;
+  c.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(done)return;done=true;const o=opts[+b.dataset.i],r=q.yn?o[0]===q.c:Math.abs(o[0]-q.c)<.01;
+    c.querySelectorAll('.opts button').forEach((x,i)=>{const v=opts[i][0];if(q.yn?v===q.c:Math.abs(v-q.c)<.01)x.classList.add('right')});
+    if(r){B.ok++;B.streak++;add(B.streak>=3?2:1)}else{B.streak=0;b.classList.add('wrong')}
+    $('#bex').innerHTML=`<div class="tip">${r?'<b>Richtig!</b> ':'<b>Nicht ganz.</b> '}${q.e}</div><button class="pri" id="bn" style="margin-top:10px">Weiter</button>`;
+    $('#bn').onclick=()=>{B.i++;showB()}})}
+
+/* Modus 3: Quiz */
+const Q=[
+ ['Was ist der Reaktionsweg?',['Der Weg, den das Auto fährt, bevor der Fahrer bremst','Der Weg, den das Auto beim Bremsen fährt','Der ganze Weg bis zum Stillstand','Der Abstand zum Hindernis'],0,'Während der Fahrer erschrickt und den Fuß zur Bremse bewegt, fährt das Auto mit vollem Tempo weiter.'],
+ ['Wie berechnet man den Anhalteweg?',['s<sub>R</sub> + s<sub>B</sub>','s<sub>B</sub> − s<sub>R</sub>','s<sub>R</sub> · s<sub>B</sub>','nur s<sub>B</sub>'],0,'Anhalteweg = Reaktionsweg + Bremsweg.'],
+ ['Reaktionsweg bei 40 km/h (1 s)?',['12 m','4 m','16 m','8 m'],0,'40 : 10 = 4, 4 · 3 = 12 m.'],
+ ['Bremsweg bei 40 km/h?',['8 m','4 m','16 m','12 m'],0,'40 : 10 = 4, 4² = 16, Hälfte = 8 m.'],
+ ['Das Tempo wird verdoppelt (30 → 60 km/h). Was passiert mit dem Bremsweg?',['Er wird 4-mal so lang','Er wird doppelt so lang','Er bleibt gleich','Er wird 3-mal so lang'],0,'Das Tempo steht im Quadrat: 4,5 m → 18 m.'],
+ ['Das Tempo wird verdoppelt. Was passiert mit dem Reaktionsweg?',['Er wird doppelt so lang','Er wird 4-mal so lang','Er bleibt gleich','Er wird halb so lang'],0,'Der Reaktionsweg wächst im gleichen Verhältnis wie das Tempo: 9 m → 18 m.'],
+ ['Fahrer schaut aufs Handy (2 s), 50 km/h. Wie lang ist der Reaktionsweg?',['30 m','15 m','12,5 m','45 m'],0,'Doppelte Reaktionszeit: 15 m · 2 = 30 m.'],
+ ['Notbremsassistent (0,1 s) bei 50 km/h. Reaktionsweg?',['1,5 m','15 m','0,5 m','5 m'],0,'50 : 10 = 5, 5 · 0,3 = 1,5 m.'],
+ ['Anhalteweg bei 30 km/h?',['13,5 m','9 m','4,5 m','18 m'],0,'9 m + 4,5 m = 13,5 m.'],
+ ['Anhalteweg bei 50 km/h?',['27,5 m','15 m','12,5 m','25 m'],0,'15 m + 12,5 m = 27,5 m. Das ist doppelt so lang wie bei 30 km/h.'],
+ ['Die Straße ist nass. Was ändert sich?',['Der Bremsweg wird länger, der Reaktionsweg bleibt','Der Reaktionsweg wird länger','Beide werden kürzer','Nichts'],0,'Nässe betrifft die Reifen und damit nur das Bremsen. Unsere Formel gilt für trockene Straße.'],
+ ['Es fehlen 4,5 m Bremsweg. Mit welchem Tempo trifft das Auto auf?',['30 km/h','45 km/h','20 km/h','50 km/h'],0,'In der Tabelle gehört 4,5 m zu 30 km/h.'],
+ ['Ein Aufprall mit 50 km/h ist ungefähr wie ein Sturz aus …',['10 m (3. Stock)','3,5 m (1. Stock)','20 m (6. Stock)','1 m'],0,'Siehe Info-Tabelle auf dem Arbeitsblatt.'],
+ ['Warum ist Tempo 30 vor Schulen sinnvoll?',['Der Anhalteweg ist etwa halb so lang wie bei 50','Autos verbrauchen weniger','Der Reaktionsweg wird 0','Der Bremsweg wird länger'],0,'13,5 m statt 27,5 m: Bei 15 m Abstand hält das Auto mit 30 km/h noch, mit 50 km/h nicht.']];
+let qs,qi,qok,qans;
+function newQuiz(){qs=Q.map(q=>{const o=q[1].map((t,i)=>({t,r:i===q[2]})).sort(()=>Math.random()-.5);return{q:q[0],o,e:q[3]}}).sort(()=>Math.random()-.5).slice(0,10);qi=0;qok=0;showQ()}
+function showQ(){const c=$('#qcard');
+  if(qi>=qs.length){c.innerHTML=`<h2>${qok} von ${qs.length} richtig</h2><p>${qok>=8?'Stark! Du kennst die Wege.':'Schau dir den Spickzettel an und versuch es noch einmal.'}</p><button class="pri" id="qre">Neues Quiz</button>`;$('#qre').onclick=newQuiz;return}
+  const q=qs[qi];qans=false;
+  c.innerHTML=`<div class="prog">Frage ${qi+1} von ${qs.length}</div><h2>${q.q}</h2><div class="opts">${q.o.map((o,i)=>`<button data-i="${i}">${o.t}</button>`).join('')}</div><div id="qex"></div>`;
+  c.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(qans)return;qans=true;const o=q.o[+b.dataset.i];
+    c.querySelectorAll('.opts button').forEach((x,i)=>{if(q.o[i].r)x.classList.add('right')});
+    if(o.r){qok++;add(1)}else b.classList.add('wrong');
+    $('#qex').innerHTML=`<div class="tip">${o.r?'<b>Richtig!</b> ':'<b>Nicht ganz.</b> '}${q.e}</div><button class="pri" id="qn" style="margin-top:10px">Weiter</button>`;
+    $('#qn').onclick=()=>{qi++;showQ()};$('#qn').focus()})}
+
+$('#reset').onclick=e=>{if(e.target.dataset.s){pts=0;showPts();e.target.textContent='Punkte auf 0 setzen';delete e.target.dataset.s}else{e.target.dataset.s=1;e.target.textContent='Wirklich? Nochmal tippen'}};
+newBlitz();newDrive();newTempo();newQuiz();
+}
+</script>
+</body>
+</html>
